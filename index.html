@@ -1,0 +1,2202 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Phone Life 📱</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📱</text></svg>">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{background:radial-gradient(1200px 800px at 30% 10%,#3b3f6b 0,#171a2e 45%,#07080f 100%);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:#111;user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid #4a9dff;outline-offset:2px}
+#stage{position:fixed;inset:0;display:grid;place-items:center;overflow:hidden}
+#phone{position:absolute;left:50%;top:50%;width:402px;height:844px;transform:translate(-50%,-50%) scale(var(--s,1));border-radius:64px;padding:12px;
+ background:linear-gradient(145deg,#8b8f99,#2b2d33 18%,#111216 50%,#3a3c44 82%,#9a9ea8);
+ box-shadow:0 0 0 1px #000,inset 0 0 0 2px #05060a,inset 0 0 3px 4px #4c4f58,0 50px 90px -20px #000c,0 20px 40px #0009}
+#phone.buzz{animation:buzz .45s linear}
+@keyframes buzz{0%,100%{margin-left:0;rotate:0deg}15%{margin-left:-5px;rotate:-.6deg}30%{margin-left:5px;rotate:.6deg}45%{margin-left:-4px;rotate:-.4deg}60%{margin-left:4px;rotate:.4deg}80%{margin-left:-2px}}
+.side{position:absolute;width:5px;background:linear-gradient(90deg,#565963,#a4a8b2,#4a4d55);border-radius:3px}
+.s1{left:-4px;top:160px;height:34px}.s2{left:-4px;top:225px;height:64px}.s3{left:-4px;top:302px;height:64px}
+.s4{right:-4px;top:250px;height:100px}
+#screen{position:relative;width:100%;height:100%;border-radius:52px;overflow:hidden;background:#000;isolation:isolate}
+#screen::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:100;border-radius:inherit;background:linear-gradient(118deg,#ffffff14 0,#ffffff08 24%,transparent 24.3%);box-shadow:inset 0 0 14px #0006}
+#island{position:absolute;top:11px;left:50%;translate:-50%;width:112px;height:32px;border-radius:20px;background:#000;z-index:90}
+#island::after{content:"";position:absolute;right:14px;top:10px;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#2a3a70,#050510 70%)}
+#status{position:absolute;top:0;left:0;right:0;height:52px;display:flex;justify-content:space-between;align-items:center;padding:4px 28px 0 34px;z-index:80;font-weight:600;font-size:16px;transition:color .3s}
+#status .icons{display:flex;gap:6px;align-items:center;font-size:12px}
+#status svg{display:block}
+.light #status{color:#fff}
+#wall{position:absolute;inset:0}
+.w0{background:radial-gradient(circle at 20% 15%,#ff9a8b,transparent 45%),radial-gradient(circle at 85% 35%,#7b61ff,transparent 50%),radial-gradient(circle at 30% 85%,#00c2ff,transparent 55%),#1d1b4b}
+.w1{background:radial-gradient(circle at 80% 10%,#ffd36e,transparent 45%),radial-gradient(circle at 10% 60%,#ff5f8f,transparent 55%),radial-gradient(circle at 90% 90%,#8b2fc9,transparent 55%),#3a0f4f}
+.w2{background:radial-gradient(circle at 30% 20%,#43e97b,transparent 45%),radial-gradient(circle at 80% 70%,#0a84c1,transparent 55%),#06283d}
+.view{position:absolute;inset:0;display:flex;flex-direction:column;background:#f2f2f7;padding-top:52px;animation:open .28s cubic-bezier(.2,.8,.2,1)}
+.view.still{animation:none}
+@keyframes open{from{opacity:0;transform:scale(.94)}}
+.homebar{position:absolute;bottom:7px;left:50%;translate:-50%;width:140px;height:5px;border-radius:3px;background:#000a;z-index:70;border:0}
+.homebar::before{content:"";position:absolute;inset:-12px -20px -6px}
+.light .homebar{background:#fffc}
+/* verrouillage */
+#lock{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;color:#fff;padding:84px 18px 44px;transition:transform .45s cubic-bezier(.3,.8,.2,1),opacity .4s;touch-action:none;text-shadow:0 1px 8px #0006}
+#lock.off{transform:translateY(-100%);opacity:0;pointer-events:none;visibility:hidden;transition:transform .45s,opacity .4s,visibility 0s .45s}
+.ldate{font-size:19px;font-weight:600;text-transform:capitalize}
+.ltime{font-size:88px;font-weight:700;letter-spacing:-3px;line-height:1.05;font-variant-numeric:tabular-nums}
+.ltime small{font-size:26px;letter-spacing:0;opacity:.75;margin-left:4px}
+#lnotifs{flex:1;width:100%;overflow-y:auto;margin:18px 0;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;text-shadow:none}
+#lnotifs>:first-child{margin-top:auto}
+.unlock{font-size:15px;opacity:.95;padding:12px 24px;border-radius:30px;background:#ffffff26;backdrop-filter:blur(10px);animation:float 2s ease-in-out infinite;color:#fff}
+@keyframes float{50%{transform:translateY(-5px)}}
+.notif{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:#f6f6fae8;color:#111;border-radius:20px;padding:11px 13px;box-shadow:0 8px 24px #0003;backdrop-filter:blur(20px);flex:none}
+.notif b{display:block;font-size:14px}.notif span{font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.notif .nb{flex:1;min-width:0}.notif time{font-size:12px;color:#777;align-self:flex-start}
+#banner{position:absolute;left:10px;right:10px;top:50px;z-index:95;translate:0 -180px;visibility:hidden;transition:translate .4s cubic-bezier(.2,1.2,.3,1),visibility 0s .4s}
+#banner.on{translate:0;visibility:visible;transition:translate .4s cubic-bezier(.2,1.2,.3,1)}
+/* accueil */
+#home{position:absolute;inset:0;padding:70px 24px 30px;display:flex;flex-direction:column;color:#fff}
+.widget{background:#ffffff24;backdrop-filter:blur(20px);border-radius:26px;padding:18px 20px;border:1px solid #ffffff30}
+.widget .t{font-size:46px;font-weight:700;font-variant-numeric:tabular-nums}.widget .d{text-transform:capitalize;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 10px;margin-top:28px}
+.app{display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;font-size:12px;font-weight:500;position:relative}
+.app i{font-style:normal;width:64px;height:64px;border-radius:17px;display:grid;place-items:center;font-size:32px;box-shadow:0 8px 16px #0004,inset 0 1px 0 #fff6;transition:scale .15s}
+.app:active i{scale:.9}
+.dock{margin-top:auto;display:flex;justify-content:space-around;background:#ffffff28;backdrop-filter:blur(24px);border-radius:34px;padding:14px 8px;margin-bottom:6px}
+.dock .app span{display:none}
+.badge{position:absolute;top:-6px;right:2px;min-width:22px;height:22px;border-radius:11px;background:#ff3b30;color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center;padding:0 6px;animation:pop .3s}
+.dock .badge{right:-8px}
+@keyframes pop{from{scale:0}}
+/* listes */
+.head{padding:4px 18px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+.head h1{font-size:32px;letter-spacing:-.5px}
+.link{color:#007aff;font-size:16px;padding:6px 2px}.danger{color:#ff3b30}
+.scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;padding-bottom:30px;min-height:0}
+.row{display:flex;align-items:center;gap:12px;padding:11px 16px;background:#fff;width:100%;text-align:left;border-bottom:1px solid #ececf0;cursor:pointer}
+.row:active{background:#e8e8ee}
+.av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:25px;flex:none;box-shadow:inset 0 -8px 14px #0002}
+.av.sm{width:36px;height:36px;font-size:19px}.av.big{width:104px;height:104px;font-size:54px}
+.mid{flex:1;min-width:0}.mid b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mid span{display:block;font-size:14px;color:#80808a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-size:12px;color:#999}
+.dot{width:11px;height:11px;border-radius:50%;background:#007aff;animation:pop .3s}
+.empty{padding:60px 40px;text-align:center;color:#888}
+.del{background:#ff3b30;color:#fff;border-radius:14px;padding:6px 10px;font-size:13px}
+/* conversation */
+.chead{background:#f9f9fbee;border-bottom:1px solid #ddd;padding:0 10px 8px;display:flex;align-items:center;gap:8px}
+.chead .back{font-size:34px;color:#007aff;line-height:1;padding:0 8px}
+.chead .who{flex:1;min-width:0;line-height:1.15}.chead .who b{display:block;font-size:15px}.chead .who span{font-size:12px;color:#888}
+.ib{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:17px}
+.auto{font-size:12px;font-weight:700;border-radius:14px;padding:6px 9px;background:#e3e3e8;color:#666}
+.auto.on{background:#34c759;color:#fff}
+#msgs{flex:1;min-height:0;overflow-y:auto;padding:12px 12px 8px;display:flex;flex-direction:column;gap:3px;background:#fff;user-select:text}
+.day{align-self:center;font-size:12px;color:#999;margin:10px 0 6px;font-weight:600;text-transform:capitalize}
+.b{max-width:78%;padding:9px 13px;border-radius:19px;font-size:15.5px;line-height:1.35;overflow-wrap:anywhere;flex:none}
+.in{align-self:flex-start;background:#e9e9ee;border-bottom-left-radius:6px}
+.out{align-self:flex-end;background:linear-gradient(#2b9bff,#0a7cf5);color:#fff;border-bottom-right-radius:6px}
+.new{animation:bub .3s cubic-bezier(.2,1.3,.4,1)}
+@keyframes bub{from{opacity:0;transform:translateY(14px) scale(.9)}}
+.tm{font-size:10.5px;color:#aaa;margin:0 6px 5px;flex:none}.tm.r{align-self:flex-end}
+.typing{display:flex;gap:4px;padding:13px}
+.typing i{width:8px;height:8px;border-radius:50%;background:#999;animation:ty 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+.typing.out{opacity:.75}.typing.out i{background:#fff}
+@keyframes ty{40%{transform:translateY(-5px)}}
+.composer{background:#f4f4f7;border-top:1px solid #ddd;padding:7px 9px}
+.seg{display:flex;background:#e3e3e8;border-radius:9px;padding:2px;margin-bottom:7px;font-size:12px}
+.seg button{flex:1;padding:5px;border-radius:7px;color:#555}.seg button.on{background:#fff;color:#000;font-weight:600;box-shadow:0 1px 3px #0002}
+.inrow{display:flex;gap:8px;align-items:flex-end}
+#field{flex:1;min-height:36px;max-height:80px;overflow-y:auto;background:#fff;border:1px solid #d0d0d6;border-radius:19px;padding:7px 13px;font-size:15.5px;line-height:1.35;cursor:text;white-space:pre-wrap;overflow-wrap:anywhere}
+#field.ph{color:#a0a0a8}
+#field.focus::after{content:"";display:inline-block;width:2px;height:17px;background:#007aff;vertical-align:-3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.send{width:36px;height:36px;border-radius:50%;background:#007aff;color:#fff;font-size:19px;font-weight:700;flex:none}
+.send:disabled{background:#c4c4cc;cursor:default}
+.spacer{height:20px;background:#f4f4f7;flex:none}
+/* clavier */
+#kb{background:#d3d6dd;padding:8px 3px 24px;display:flex;flex-direction:column;gap:9px;animation:kbu .22s}
+@keyframes kbu{from{transform:translateY(60px);opacity:0}}
+.kr{display:flex;justify-content:center;gap:5px}
+.k{height:39px;flex:1;max-width:34px;border-radius:6px;background:#fff;font-size:19px;box-shadow:0 1px 0 #0005;touch-action:manipulation}
+.k:active{background:#b9bec9}
+.k.fn{background:#acb3bf;max-width:46px;font-size:15px}.k.sp{max-width:none;flex:5;font-size:14px}.k.wide{max-width:70px;flex:1.8;font-size:14px}
+.k.go{background:#007aff;color:#fff}.k.on{background:#fff}
+/* contacts & téléphone */
+.card{margin:0 16px 14px;background:#fff;border-radius:16px;padding:14px 16px;font-size:15px;line-height:1.45}
+.card small{display:block;color:#888;font-size:12px}
+.center{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 0 20px;text-align:center}
+.actions{display:flex;gap:14px;justify-content:center;margin-bottom:18px}
+.actions button{background:#fff;border-radius:14px;width:110px;padding:11px;color:#007aff;font-size:13px;font-weight:600}
+.tabs{display:flex;border-top:1px solid #ddd;background:#f9f9fb;padding:8px 0 24px}
+.tabs button{flex:1;font-size:12px;color:#888}.tabs button i{display:block;font-style:normal;font-size:22px;filter:grayscale(1)}
+.tabs .on{color:#007aff}.tabs .on i{filter:none}
+.num{height:70px;display:grid;place-items:center;font-size:32px;font-weight:300}
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px 26px;justify-content:center}
+.pad button{width:76px;height:76px;border-radius:50%;background:#e3e3e8;font-size:32px}.pad button:active{background:#c4c4cc}
+.pad small{display:block;font-size:9px;letter-spacing:2px;margin-top:-4px}
+.pad .callbtn{background:#34c759;color:#fff}
+#call{position:absolute;inset:0;z-index:60;background:linear-gradient(#2a2f45,#0d0f18);color:#fff;display:flex;flex-direction:column;align-items:center;padding:100px 30px 60px;gap:12px;text-align:center;animation:open .3s}
+#call h2{font-size:30px;font-weight:500}#call .sub{opacity:.7;font-variant-numeric:tabular-nums}
+#call .said{margin-top:18px;background:#ffffff1c;border-radius:18px;padding:14px 16px;font-size:16px;line-height:1.4;min-height:70px}
+.hang{margin-top:auto;width:76px;height:76px;border-radius:50%;background:#ff3b30;font-size:30px;rotate:135deg;color:#fff}
+.ringing .av{animation:ring 1.2s infinite}
+@keyframes ring{0%{box-shadow:0 0 0 0 #fff6}100%{box-shadow:0 0 0 30px #fff0}}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 16px;background:#fff;border-bottom:1px solid #ececf0;width:100%;text-align:left}
+.opt span:last-child{color:#888}
+.label{padding:18px 18px 6px;font-size:12px;color:#888;text-transform:uppercase}
+.sheet{position:absolute;inset:0;background:#0006;z-index:96;display:flex;align-items:flex-end;padding:12px 12px 24px}
+.sheet div{width:100%;background:#f7f7fa;border-radius:22px;padding:16px;text-align:center;animation:kbu .2s}
+.sheet p{font-size:14px;color:#666;margin-bottom:12px}
+.sheet button{display:block;width:100%;background:#fff;border-radius:13px;padding:13px;margin-top:8px;font-size:17px;color:#007aff}
+.sheet button.danger{color:#ff3b30}
+@media (max-width:500px){
+ #phone{left:0;top:0;transform:none;width:100%;height:100%;height:100dvh;border-radius:0;padding:0;background:#000;box-shadow:none}
+ #screen{border-radius:0}#screen::after,.side,#island{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="stage">
+<div id="phone">
+<span class="side s1"></span><span class="side s2"></span><span class="side s3"></span>
+<button class="side s4" id="power" aria-label="Verrouiller ou déverrouiller"></button>
+<div id="screen" class="light">
+<div id="wall" class="w0"></div>
+<div id="island"></div>
+<div id="status"><span data-clock></span><span class="icons">
+<svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor" aria-label="Réseau"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+<svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor" aria-label="Wi-Fi"><path d="M8 12 5.600 9.200a3.700 3.700 0 0 1 4.800 0zM3.500 6.800a7 7 0 0 1 9 0l-1.300 1.500a5 5 0 0 0-6.400 0zM.6 3.400a11.400 11.400 0 0 1 14.800 0L14.100 5a9.400 9.400 0 0 0-12.2 0z"/></svg>
+<span id="batpct"></span>
+<svg width="27" height="13" viewBox="0 0 27 13" fill="currentColor" aria-label="Batterie"><rect x=".5" y=".5" width="23" height="12" rx="3.500" fill="none" stroke="currentColor" opacity=".45"/><rect id="batfill" x="2.500" y="2.500" width="16" height="8" rx="2"/><path d="M25 4.500v4c1-.3 1.500-1 1.500-2s-.5-1.700-1.500-2z" opacity=".5"/></svg>
+</span></div>
+<div id="view"></div>
+<div id="lock">
+<div class="ldate" data-date></div>
+<div class="ltime"><span data-clock></span><small data-sec></small></div>
+<div id="lnotifs"></div>
+<button class="unlock" id="unlock">🔓 Glisser vers le haut ou toucher</button>
+</div>
+<div id="banner" aria-live="polite"></div>
+<button class="homebar" id="homebar" aria-label="Accueil"></button>
+</div>
+</div>
+</main>
+<script>
+'use strict';
+/* ===================== BIBLIOTHÈQUE DE RÉPONSES =====================
+   Syntaxe : {a|b|c} = variantes ; "~xxx" = ce que la réponse attend ensuite.
+   [heure] [lieu] [choix] sont remplacés par des éléments du message reçu. */
+const L = s => s.trim().split('\n').map(x => x.trim()).filter(Boolean);
+
+const R = {
+greeting: L(`
+Salut{ !| toi !| ! Ça va ?~mood| ! Quoi de neuf ?~news}
+Coucou{ !| ! Tu vas bien ?~mood| toi !| ! Ça me fait plaisir de te lire.}
+Hey{ !| ! Quoi de beau ?~news| ! La forme ?~mood}
+Yo{ !| ! Bien ou bien ?~mood| ! Ça dit quoi ?~news}
+{Bonjour|Re-bonjour} ! {Comment ça va ?|Tu vas bien ?|La forme ?}~mood
+Tiens, {te voilà|un revenant|une apparition} !
+Salut salut ! {Je pensais justement à toi.|Tu tombes bien.|Alors, ça raconte quoi ?~news}
+Hello ! {Comment se passe ta journée ?|Ta journée se passe bien ?}~mood
+Ah, {mon message préféré du jour|enfin un peu d'animation} ! Salut !
+Coucou ! J'étais {en train de regarder mon plafond|à deux doigts de m'ennuyer}, tu me sauves.
+`),
+morning: L(`
+{Bonjour|Coucou} ! Bien dormi ?~mood
+Salut ! {Déjà debout ?|Tu es matinal, dis donc !}
+Bonjour ! {Mon cerveau démarre encore.|Je charge, patiente 3 secondes.|Le réveil a été violent.}
+Coucou, {belle|bonne} journée à toi !
+Hello ! {Petit-déj avalé ?~food|Prêt pour la journée ?~mood}
+Bonjour ! Techniquement je suis réveillé, pratiquement c'est à débattre.
+`),
+night: L(`
+Bonne nuit{ !| ! Dors bien.| ! Fais de beaux rêves.| ! À demain.}
+{Dors bien|Repose-toi bien}, {on se parle demain|à demain} !
+Bonne nuit ! {Pas d'écran jusqu'à minuit, hein.|Gare aux moutons à compter.|Que ton oreiller soit du bon côté.}
+Allez, au dodo ! {Moi aussi je file bientôt.|Je te laisse rejoindre ta couette.}
+Fais de beaux rêves, et si tu croises un dragon, prends des notes.
+`),
+howAreYou: L(`
+{Oui|Ouais}{, et toi ?|, ça va bien. Et toi ?| très bien, merci ! Et toi ?}~mood
+Ça va {plutôt bien|tranquille|nickel|pas mal}, {et toi ?|et de ton côté ?|toi ?}~mood
+{Super|Très bien|La forme} ! Et toi, {ça roule ?|comment tu vas ?|quoi de beau ?}~mood
+Ça va ! {J'ai mangé, j'ai dormi, je suis un être comblé.|Rien à signaler.} Et toi ?~mood
+Au top, {merci de demander|c'est gentil de demander}. Et toi ?~mood
+Ça peut aller, {petite fatigue mais rien de grave|la routine}. Toi ?~mood
+Franchement bien ! {Et toi, raconte.|Toi, ça dit quoi ?}~mood
+Je dirais 8 sur 10. Il manque juste un goûter. Et toi, combien ?~mood
+Ma batterie interne est à 70 %, donc ça va. Et la tienne ?~mood
+`),
+goodNews_after: L(`
+{Cool|Super|Génial}, {ça fait plaisir|je préfère ça} !
+{Tant mieux|Parfait} ! {Quoi de neuf sinon ?~news|Tu as fait quoi de beau ?~activity}
+Voilà une {bonne nouvelle|réponse qui me plaît} !
+Nickel ! {On garde cette énergie.|Continue comme ça.|La journée part bien alors.}
+{Trop bien|Excellent}. {Moi ça me met de bonne humeur.|Tu m'en donnes un peu ?}
+`),
+badMood: L(`
+Ah mince, qu'est-ce qui se passe ?~explain
+Oh non... {tu veux m'en parler ?|raconte-moi.|qu'est-ce qui ne va pas ?}~explain
+{Aïe|Zut}, {qu'est-ce qui t'arrive ?|il s'est passé quelque chose ?}~explain
+Je suis désolé de lire ça. {Tu veux en discuter ?|Je t'écoute.}~explain
+Hmm, {journée compliquée ?|c'est quoi le souci ?}~explain
+Oh... {Je suis là si tu veux vider ton sac.|Prends ton temps, raconte.}~explain
+`),
+empathy: L(`
+{Je comprends|Je vois}, {c'est pas facile|ça doit être pénible}. {Courage !|Je suis là.}
+Ah ouais, {c'est vraiment pas cool|je comprends que ça t'énerve|ça craint un peu}. {Tu veux qu'on fasse quelque chose pour te changer les idées ?~invite_self|}
+{Courage|Tiens bon}, {ça va passer|demain sera sûrement mieux}.
+Merci de m'en parler. {Si tu as besoin, je suis là.|Tu peux compter sur moi.}
+Franchement, à ta place j'aurais réagi pareil. {Sois indulgent avec toi.|Ça va s'arranger.}
+Ouf, {ça fait beaucoup|c'est lourd}. {Une chose à la fois.|Respire un grand coup.}
+Je t'envoie {un gros câlin virtuel|tout mon soutien|une montagne de courage}.
+Ça, c'est le genre de truc qui mérite {un chocolat chaud|une bonne nuit|une soirée film}. {Ça va aller.|Je suis avec toi.}
+`),
+whatDoing: L(`
+{Rien de spécial|Pas grand-chose|Rien de fou}{ et toi ?|, et toi ?|. Et toi ?}~activity
+Je suis {tranquillement posé|posé sur le canapé|au calme|en mode limace}. {Et toi ?~activity|}
+Je réfléchis à des choses très importantes (pas du tout).
+Je viens de me lever, laisse-moi 5 minutes.
+Je regarde mon téléphone, justement.
+Je {traîne|bidouille|glande un peu}, rien d'urgent. Toi ?~activity
+{Je range vaguement|Je fais semblant de ranger} ma chambre. {Et toi ?~activity|Ne vérifie pas.}
+Je {mange un truc|grignote} en regardant par la fenêtre. Très cinématographique. Et toi ?~activity
+J'écoute de la musique, {et toi ?|toi tu fais quoi ?}~activity
+Je cherche ma deuxième chaussette. {L'enquête avance mal.|Aucun suspect pour l'instant.}
+Je {finis un truc|termine un machin} et je suis à toi. Toi ?~activity
+Officiellement je travaille, officieusement je te réponds. Et toi ?~activity
+Je regarde une vidéo sur les loutres, c'est capital. Et toi ?~activity
+`),
+activity_after: L(`
+{Ah cool|Sympa|Pas mal}, {profite bien !|amuse-toi !|bon courage alors !}
+{Ah ouais|Oh}, {intéressant|ça a l'air sympa}. {Tu me racontes après ?|Tu finis quand ?~when}
+{Pas mal|Belle occupation}. {Moi je ne bouge pas d'ici.|Je suis presque jaloux.|Garde-moi une place.}
+Ça marche, {je te laisse à ça|je ne te dérange pas plus} !
+Haha, {programme chargé|c'est une vie passionnante} dis donc.
+D'accord ! {Et après, tu as prévu quoi ?~plans|Dis-moi si tu as fini tôt.}
+`),
+invite: L(`
+Normalement oui !~accepted
+Je te confirme ça {après|tout à l'heure|dans la soirée}.~pending
+Ça dépend, il y a à manger ?~food_q
+Je vais essayer de passer.~pending
+{Carrément|Avec plaisir|Grave} ! {C'est à quelle heure ?|Tu dis quelle heure ?}~time
+{Pourquoi pas|Ça me tente bien} ! {C'est où exactement ?~where|Qui vient ?~who}
+Oh oui, {bonne idée|j'avais besoin de sortir} ! {À quelle heure ?~time|}~accepted
+Laisse-moi vérifier mon agenda de ministre... {Je pense que c'est bon.|Je te redis vite.}~pending
+{Je suis partant|Compte sur moi}. {J'apporte quelque chose ?~bring|Envoie les détails.~details}
+Si je peux, je viens. {Il y aura qui ?~who|Tu me redis l'endroit ?~where}
+Ma réponse est oui, sous réserve de trouver des chaussettes assorties.~accepted
+`),
+invite_accept: L(`
+{Oui|Ouais}, {toujours bon pour moi|c'est toujours prévu} !
+Je viens, {promis|comme dit} !
+{Affirmatif|Bien sûr}, je ne rate pas ça.
+`),
+details_time: L(`
+[heure], {ça marche|c'est noté|parfait pour moi} !~accepted
+{Ok|D'accord} pour [heure]. {Ne sois pas en retard, je te connais.|Je mets une alarme.|À tout à l'heure !}~accepted
+[heure] ? {Nickel|Très bien}, {j'y serai|compte sur moi}.~accepted
+Vendu pour [heure] !~accepted
+`),
+details_place: L(`
+{Ok|Parfait}, [lieu], {je vois où c'est|ça marche} !
+[lieu] ? {Bonne idée|Très bon choix}, {j'aime bien cet endroit|j'y serai}.
+C'est noté : [lieu]. {Envoie-moi un message quand tu arrives.|Garde-moi une place.}
+Ça roule pour [lieu] !
+`),
+when: L(`
+{Bonne question|Alors...}, {plutôt en fin d'après-midi|vers 18 h, ça t'irait ?}
+Quand tu veux, {je m'adapte|je suis assez libre}.
+{Disons|Pourquoi pas} ce week-end ?
+Je te {dis ça|donne l'heure} dès que je sais.~pending
+Bientôt ! (Oui, c'est très précis.)
+Donne-moi une petite heure et je suis bon.
+`),
+where: L(`
+Chez moi, {bien au chaud|sur le canapé}. Et toi ?
+{Pas loin|Dans le coin}, pourquoi ?~explain
+Quelque part entre mon lit et le frigo.
+Je suis {à la maison|en route|encore chez moi}.
+{Secret défense|Localisation classée}... mais je ne suis pas loin.
+En chemin, {j'arrive|encore un peu de patience} !
+`),
+late: L(`
+Pas de souci, {prends ton temps|on t'attend}.
+T'inquiète, {je suis en retard sur mon retard|moi aussi je traîne}.
+Ok ! {Tu penses arriver quand ?~when|Sois prudent sur la route.}
+Ça marche, {pas de stress|je patiente}.
+Classique. {Je t'en veux pas.|Je garde ta part... enfin je vais essayer.}
+`),
+planQ: L(`
+{Rien de prévu pour l'instant|Encore aucun plan}, et toi ?~activity
+Grasse matinée obligatoire, puis on verra.
+Peut-être {une balade|un film|voir des amis}. Tu proposes quoi ?~details
+Mon planning : ne rien faire, mais avec application.
+{Je sais pas encore|Pas décidé}. Tu as une idée ?~details
+`),
+foodQ: L(`
+{Des pâtes, comme toujours|Une pizza, je crois|Une soupe maison|Des crêpes, idéalement}. Et toi ?~activity
+{Aucune idée|Le frigo et moi, on négocie}. Tu proposes quoi ?~details
+J'ai très envie de {raclette|gaufres|sushis|lasagnes}, là.
+Des céréales, et je l'assume pleinement.
+Ce qu'il reste dans le placard... suspense.
+`),
+foodS: L(`
+{Miam|Oh la chance}, {garde-m'en un peu|ça donne faim} !
+{Bon appétit|Régale-toi} !
+Tu me tentes là, {c'est pas sympa|j'ai faim maintenant}.
+C'est quoi la recette ? {Je note.|Promis, je la rate qu'une fois.}~explain
+Excellent choix, mon estomac approuve.
+`),
+school: L(`
+Ah, les cours... {courage !|on va s'en sortir.}
+{Bon courage|Tu vas assurer} ! {Tu veux qu'on révise ensemble ?~invite_self|}
+{Moi aussi j'ai des choses à finir.|J'ai pas encore commencé, chut.}
+C'est sur quoi exactement ?~explain
+Une chose à la fois, {tu vas gérer|tu es capable}.
+Courage, {les vacances arrivent|c'est bientôt fini} !
+`),
+homeworkHelp: L(`
+Oui, {dis-moi sur quoi tu bloques|envoie la question}.~explain
+Je peux essayer ! {C'est quelle matière ?|Montre-moi.}~explain
+Avec plaisir, mais je ne garantis pas la note.~explain
+Bien sûr, {on regarde ça ensemble|à deux ça ira plus vite}.~explain
+`),
+help: L(`
+{Bien sûr|Évidemment|Oui sans problème}, {de quoi tu as besoin ?|je t'écoute.|dis-moi tout.}~explain
+Ça dépend : est-ce que ça implique de porter un canapé ?~explain
+Je suis là ! Explique-moi.~explain
+Avec plaisir, si c'est dans mes cordes.~explain
+`),
+borrow: L(`
+Oui, {pas de problème|sans souci}, mais tu me le rends hein !
+Ça dépend... tu te souviens de ce que tu m'as pas rendu ?
+On peut s'arranger ! {Tu en as besoin quand ?~when|C'est pour quoi ?~explain}
+Je vais chercher ça, {s'il est pas sous mon lit|si je le retrouve}.
+`),
+thanks: L(`
+{De rien|Avec plaisir|Pas de quoi} !
+{Je t'en prie|C'est normal}, {t'inquiète|vraiment}.
+Toujours là pour toi{.| !}
+De rien ! {Je facture en biscuits.|Tu me dois un chocolat.|Ça fera un merci et demi.}
+C'est moi qui te remercie d'exister. Voilà, c'est dit.
+`),
+apology: L(`
+{T'inquiète|Aucun souci|C'est rien}, {vraiment|promis}.
+Pas grave du tout, {ça arrive|on oublie}.
+{Pardonné|Excuses acceptées} ! {Contre un goûter.|Mais je garde une petite trace écrite (non).}
+Mais non, tu n'as pas à t'excuser.
+Ça va, je ne t'en veux pas.
+`),
+compliment: L(`
+Oh, {c'est trop gentil|merci beaucoup|ça me touche} !
+Arrête, {je vais rougir|tu me flattes}.
+Merci ! {Toi aussi tu es chouette.|Toi non plus tu n'es pas mal du tout.}
+Je vais encadrer ce message.
+Enfin quelqu'un qui reconnaît mon talent.
+`),
+affection: L(`
+{Moi aussi|Toi aussi}, {je t'aime fort|tu comptes beaucoup pour moi} !
+Oh, {c'est adorable|ça réchauffe le cœur}. {Gros bisous.|Câlin virtuel.}
+{Tu me manques aussi|Vivement qu'on se voie} !
+Plein de bisous à toi aussi !
+C'est le message le plus mignon de ma journée.
+`),
+insult: L(`
+Houla, {on se calme|doucement}. {Il s'est passé quelque chose ?~explain|}
+Je préfère qu'on se parle gentiment.
+{Ok, je note que tu es de mauvaise humeur.|Je vais faire comme si je n'avais rien lu.} Ça va vraiment ?~mood
+Aïe. Mon petit cœur en silicium est vexé.
+On reprend à zéro, poliment ? Bonjour !
+`),
+bye: L(`
+{À plus|À bientôt|Salut} !
+{Ciao|Bye} ! {Passe une bonne journée.|Prends soin de toi.}
+Ok, {on se reparle vite|à tout à l'heure} !
+À la prochaine, {sois sage|ne fais pas de bêtises sans moi}.
+Bisous, à plus tard !
+`),
+joke_ask: L(`
+Pourquoi les plongeurs plongent-ils en arrière ? Parce que sinon ils tombent dans le bateau !
+Que dit une imprimante dans l'eau ? « J'ai papier. »
+C'est l'histoire d'un pingouin qui respire par les fesses. Un jour il s'assoit et il meurt... de rire, évidemment.
+Quel est le comble pour un électricien ? Ne pas être au courant.
+Qu'est-ce qu'un canif ? Un petit fien.
+Que fait une fraise sur un cheval ? Tagada, tagada !
+Pourquoi les poissons détestent l'informatique ? À cause d'Internet... les filets !
+Que dit un zéro à un huit ? « Jolie ceinture ! »
+Quel est l'animal le plus connecté ? Le porc USB.
+Pourquoi le livre de maths est triste ? Il a trop de problèmes.
+Comment appelle-t-on un chat tombé dans un pot de peinture à Noël ? Un chat-peint de Noël.
+Qu'est-ce qui est vert et qui monte et descend ? Un petit pois dans un ascenseur.
+Deux yaourts se promènent. L'un dit : « Tu n'as pas l'air dans ton assiette. » L'autre : « Normal, je suis dans un pot. »
+Pourquoi les vaches ferment les yeux pendant la traite ? Pour faire du lait concentré.
+Quel est le sport préféré des insectes ? Le cricket.
+`),
+joke_react: L(`
+{Haha|MDR|Ptdr}, {excellent|elle est bonne celle-là} !
+J'ai ri, mais je nierai.
+{Pas mal|Niveau blague de tonton validé}.
+😂 {Tu m'as eu.|Encore une !~joke}
+Je la note pour la ressortir et m'attribuer le mérite.
+Tu as un talent... très particulier.
+`),
+laugh: L(`
+{Haha|MDR|Hihi} {oui|clairement|je t'avoue} !
+Content de t'avoir fait rire.
+😂 {J'en peux plus.|Trop drôle.}
+Ton rire s'entend jusqu'ici.
+Je savais que ça te plairait.
+`),
+secret: L(`
+Un secret ? {Je suis une tombe|Promis, motus}. Vas-y.~story
+Oula, {tu m'intrigues|raconte tout de suite} !~story
+Attends, je m'assois. Ok, je t'écoute.~story
+Si c'est un secret, je l'oublierai très sérieusement après. Dis.~story
+`),
+guess: L(`
+Hmm... tu as {adopté un animal|gagné un truc|trouvé un trésor} ?~story
+Aucune idée ! {Dis-moi.|Ne me laisse pas comme ça.}~story
+Je donne ma langue au chat.~story
+Ne me dis pas que tu as encore fait une bêtise ?~story
+`),
+mystery: L(`
+{Attends, quoi ?|Comment ça ?} {Explique-toi.|Tu peux être plus clair ?}~explain
+Très mystérieux tout ça... Continue.~explain
+Je ne suis pas sûr de comprendre, mais j'ai des frissons. De quoi tu parles ?~explain
+Ok, {le suspense est réel|tu as toute mon attention}.~explain
+Si c'est un code, je n'ai pas le livret. Traduction ?~explain
+Intéressant. Qui d'autre est au courant ?~story
+`),
+storyAfter: L(`
+{Non|Sérieux|Attends}, {c'est fou|je m'y attendais pas} !
+{Incroyable|Ça alors}. {Et après ?~story|Tu en as pensé quoi ?}
+Wow, {quelle histoire|il t'en arrive des choses}.
+Je reste sans voix. Enfin, presque.
+Franchement, {ça mérite un film|je n'aurais pas inventé mieux}.
+`),
+explainAfter: L(`
+{Ah d'accord|Ok, je vois mieux}. {Merci pour l'explication.|C'est plus clair maintenant.}
+Ah {je comprends|ok} ! {Tiens-moi au courant.|Dis-moi si je peux faire quelque chose.}
+Hmm, {je vois|c'est noté}. {Tu comptes faire quoi ?~plans_it|On en reparle si tu veux.}
+D'accord, {je note|je prends ça en compte}.
+`),
+planIt_after: L(`
+{Ça me semble bien|Bon plan}. {Tiens-moi au courant.|Je croise les doigts.}
+{Fais comme ça|Ça se tient}, et dis-moi comment ça se passe.
+Bonne idée. Vas-y {tranquillement|à ton rythme}.
+`),
+goodNews: L(`
+{Trop bien|Génial|Excellent} ! Félicitations !
+Oh bravo ! {Je suis super content pour toi.|Tu le mérites.}
+🎉 {Champion|Quelle nouvelle} ! Il faut fêter ça !~invite_self
+Incroyable ! Raconte-moi tout.~story
+Je le savais ! Enfin, j'espérais très fort.
+`),
+badNews: L(`
+Oh non, {je suis désolé|quelle mauvaise nouvelle}. {Tu tiens le coup ?|Ça va toi ?}~mood
+{Mince|Aïe}, {courage|je pense à toi}.
+Je suis là si tu as besoin. {Vraiment.|Même pour ne rien dire.}
+C'est pas juste. {Tu veux en parler ?|Raconte-moi.}~explain
+`),
+birthday: L(`
+{Joyeux|Bon} anniversaire ! 🎂 {Profite à fond !|Plein de belles choses !}
+🎉 Joyeux anniversaire ! {Un an de plus, toujours aussi classe.|Garde-moi une part de gâteau.}
+Meilleurs vœux ! Que ta journée soit {magique|pleine de surprises}.
+`),
+sport: L(`
+{Le sport|Bouger}, {quelle idée courageuse|excellente chose} !
+Moi mon sport c'est le lever de télécommande.
+{Bon entraînement|Donne tout} ! {N'oublie pas l'eau.|Étire-toi après.}
+Tu as joué à quoi exactement ?~explain
+Je viens si on peut faire des pauses toutes les 3 minutes.~pending
+`),
+game: L(`
+{Oh oui|Carrément}, une partie ! {Tu vas perdre.|Prépare tes mouchoirs.}
+Je suis {imbattable|très moyen}, à toi de voir.
+{Quel jeu|On joue à quoi} ?~explain
+Ok mais pas de triche cette fois.
+Une dernière partie (la 14e de la dernière).
+`),
+media: L(`
+{Ah je l'ai vu|On m'en a parlé}, {c'est pas mal du tout|il paraît que c'est top}.
+C'est quoi ? {Envoie le titre !|Ça m'intéresse.}~explain
+J'adore découvrir des trucs, {conseille-moi|tu recommandes ?}~details
+Je regarde ça dès ce soir, avec pop-corn obligatoire.
+Ça dépend : est-ce que le chien survit à la fin ?~explain
+`),
+weather: L(`
+{Un temps à rester sous un plaid|Je ne sors pas sans mon manteau, au cas où}.
+Ici c'est {gris|variable}, le ciel hésite.
+La météo et moi, on ne se fait plus confiance.
+Profite bien s'il fait beau !
+Pluie = chocolat chaud. C'est la loi.
+`),
+tired: L(`
+{Repose-toi|Va faire une sieste}, {tu l'as mérité|c'est important}.
+Pareil, je fonctionne à 12 % de batterie.
+Courage ! {Une bonne nuit et ça repart.|Bois un verre d'eau.}
+La fatigue c'est ton corps qui réclame sa couette.
+`),
+bored: L(`
+{Ennui détecté|Alerte ennui} ! Tu veux une blague ?~joke_offer
+On peut {inventer un jeu|discuter|organiser un truc} si tu veux.~invite_self
+Essaie de compter les carreaux au plafond, c'est prenant.
+Moi aussi je m'ennuie. Ennuyons-nous ensemble.
+Range ta chambre ! (Non, je plaisante, personne ne mérite ça.)
+`),
+animal: L(`
+{Trop mignon|Oh le pauvre petit chou} ! {Envoie une photo de sa bouille.|Il s'appelle comment ?~explain}
+Les animaux sont meilleurs que nous, c'est prouvé par mon canapé.
+{Caresse-le de ma part|Fais-lui un bisou de ma part}.
+Il a un meilleur agenda que moi : manger, dormir, recommencer.
+`),
+money: L(`
+Ma tirelire et moi, on traverse une période difficile.
+L'argent... {concept intéressant|j'en ai entendu parler}.
+On peut trouver une idée gratuite, non ?~details
+Économise pour ce qui te fait vraiment plaisir.
+`),
+opinion: L(`
+{Honnêtement|À mon avis}, {ça me paraît une bonne idée|ça vaut le coup d'essayer}.
+Je dirais oui, mais écoute surtout ton envie.
+Mmh, {je suis mitigé|à réfléchir}. Toi, tu en penses quoi ?~explain
+{Franchement j'aime bien|Moi je valide}.
+Donne-moi plus de détails et je joue l'expert.~explain
+`),
+choice: L(`
+{Plutôt|Sans hésiter,} [choix] !
+[choix], {évidemment|c'est mon dernier mot}.
+Je vote pour [choix].
+Question difficile... allez, [choix].
+[choix] ! Et toi ?~explain
+Team [choix], {depuis toujours|à vie}.
+`),
+personal: L(`
+{Ça, c'est une question perso|Oh là, interrogatoire} ! Disons que je reste mystérieux.
+Bonne question. Je dirais que je suis surtout quelqu'un de curieux.
+Ma couleur préférée change selon mon humeur. Aujourd'hui : bleu.
+J'aime les bonnes discussions et les frites bien chaudes.
+Mon rêve ? Une journée sans notification... enfin presque.
+Je suis un mélange de sérieux et de n'importe quoi.
+Ce que je préfère, c'est passer du temps avec des gens chouettes. Et toi ?~explain
+`),
+privacy: L(`
+Alors là non, je ne donne pas mes infos personnelles. Mon grille-pain me l'interdit.
+Désolé, adresse, mot de passe et photos restent chez moi. Toujours.
+Je ne partage pas ça par message. Demande plutôt ma blague préférée.
+Nope. Mes données sont gardées par un hamster très strict.
+Je préfère ne pas donner ça. Si quelqu'un insiste, j'en parle à un adulte de confiance.
+Information confidentielle. Même mon chat n'y a pas accès.
+`),
+robot: L(`
+Un robot ? Bip bip... je veux dire : mais non, enfin !
+Je suis un téléphone qui a beaucoup de conversation.
+Oui, un robot qui adore les crêpes (en théorie).
+Je suis une réponse automatique avec un grand cœur.
+Disons que je suis plus smartphone qu'humain, chut.
+`),
+who: L(`
+C'est moi ! {Enfin, le propriétaire de ce téléphone.|La personne que tu viens d'écrire.}
+Et toi, qui es-tu ?~explain
+Quelqu'un de très sympa, à ce qu'on dit.
+Un humble utilisateur de Phone Life.
+`),
+call: L(`
+Je ne peux pas décrocher là, {écris-moi|on continue par message} !
+Ok, essaie de m'appeler dans l'application Téléphone !
+Appelle quand tu veux, je ferai semblant d'être très occupé.
+Désolé pour l'appel manqué, je l'ai regardé sonner avec respect.
+`),
+yes: L(`
+{Super|Parfait|Top} !
+Ça marche{.| !}
+{Très bien|Ok}, {c'est noté|on fait comme ça}.
+Nickel, j'aime quand c'est clair.
+`),
+no: L(`
+{Ah ok|D'accord}, {pas de souci|une autre fois alors}.
+Dommage, {mais je comprends|tant pis} !
+Ok, {on laisse tomber|pas grave du tout}.
+Compris. {Tu me dis si tu changes d'avis.|Aucun problème.}
+`),
+maybe: L(`
+Pas de pression, {réfléchis|prends ton temps}.
+Ok, tiens-moi au courant !
+Le fameux « peut-être »... je connais bien.
+Ça me va, on verra.
+`),
+ok: L(`
+{👍|Ça roule.|Parfait.}
+Super, {à plus|on fait ça} !
+C'est noté dans le grand carnet.
+Bien reçu{, chef| 5 sur 5|} !
+{Cool|Nickel}, {quoi d'autre ?~news|je suis là si besoin.}
+`),
+why: L(`
+{Parce que|Disons que} c'est comme ça que mon cerveau fonctionne.
+Bonne question, je me la pose aussi.
+{Franchement|En vrai}, j'avais mes raisons (elles sont floues).
+Pour la science !
+Je t'explique ça de vive voix, c'est plus simple.
+`),
+news_after: L(`
+{Ah oui ?|Intéressant !} {Et comment tu le vis ?|Et après ?}~explain
+{Ok cool|Ah sympa}, {merci pour les nouvelles|tiens-moi au courant}.
+{Oh|Ah}, {je vois|pas mal} ! {Ça fait du bien de prendre des nouvelles.|}
+`),
+emoji: L(`
+😄
+👀 {Je te vois.|C'est quoi ce message codé ?~explain}
+{🙌|😎|✨}
+Je réponds en émoji aussi : 🫡
+Traduction en cours... ça veut dire que tout va bien ?~mood
+Ton émoji en dit long.
+`),
+question: L(`
+{Bonne question|Alors ça}... laisse-moi réfléchir et je te redis.~pending
+{Peut-être bien|C'est possible}. Pourquoi tu demandes ?~explain
+Honnêtement, je ne sais pas trop. Tu en penses quoi ?~explain
+Hmm, {je dirais oui|je dirais que ça dépend}.
+Il me faut un peu plus de détails pour te répondre.~explain
+Je vais consulter mon expert intérieur (il dort).
+`),
+statement: L(`
+{Ah oui ?|Ah bon ?|Sérieux ?} Raconte.~explain
+{Je vois|Ok}, {et tu en penses quoi ?|ça t'a fait quoi ?}~explain
+Intéressant, {continue|dis-m'en plus}.~explain
+{Ah d'accord|Oh}, je note.
+{C'est pas faux|Je comprends}.
+Mmh, {je t'écoute|je suis tout ouïe}.
+`),
+distress: L(`
+Je suis vraiment là, et ce que tu dis compte. Parles-en tout de suite à un adulte de confiance. En France, tu peux appeler le 3114 (gratuit, jour et nuit), ou le 112 en cas de danger.
+Tu n'as pas à porter ça seul. S'il te plaît, appelle le 3114, gratuit et ouvert 24 h/24, et préviens un proche maintenant. En cas d'urgence : 112.
+Merci de l'avoir écrit. C'est important : contacte le 3114 (ou le 112 si tu es en danger) et va voir quelqu'un près de toi. Ne reste pas seul.
+`),
+danger: L(`
+Ça, c'est sérieux. Ne reste pas avec ça : parle vite à un adulte de confiance. Enfance en danger : 119 (gratuit). Urgence : 112.
+Je ne plaisante pas avec ça. Dis-le à un adulte en qui tu as confiance ; tu peux aussi appeler le 119, ou le 3018 pour du harcèlement. Urgence : 112.
+`)
+};
+
+/* ----- Réponses aux messages réservés aux adultes (tout public) ----- */
+const CENSOR_DOING = L(`
+me brosse les dents
+fais la vaisselle
+suis en réunion avec mon grille-pain
+suis occupé à sauver une fourmi
+suis en train de négocier avec mon chat
+dois absolument ranger mes chaussettes
+suis aux toilettes
+compte les grains de riz un par un
+apprends le morse à mon poisson rouge
+repasse mes lacets
+interroge mon frigo sur ses intentions
+donne un cours de yoga à une chaise
+cherche le bout du rouleau de scotch
+arrose une plante en plastique
+chante une berceuse à ma box internet
+tricote un pull pour un cactus
+fais un puzzle entièrement blanc
+épluche des petits pois
+alphabétise mes biscuits
+explique les impôts à un escargot
+dépoussière mes nuages
+passe l'aspirateur sur la pelouse
+fais la queue devant mon propre frigo
+répète mon discours devant une courgette
+démêle les écouteurs du siècle
+cherche mes lunettes avec mes lunettes sur le nez
+entraîne un pigeon au code de la route
+range les lettres de mon alphabet
+attends que l'eau bouille en la regardant fixement
+livre un match de ping-pong contre un mur
+mesure la longueur de mes spaghettis
+fais une sieste très professionnelle
+rends visite à mon canapé
+plie un drap-housse, et ça peut durer des jours
+donne le bain à un canard en plastique
+apprends à une pantoufle à rapporter la balle
+vérifie que la lumière du frigo s'éteint bien
+prépare une soupe à l'alphabet pour écrire un roman
+organise les Jeux olympiques de mes hamsters
+cire les chaussures de mon mille-pattes
+fais un câlin à un radiateur
+peins un arc-en-ciel en noir et blanc
+écoute pousser le gazon
+recharge mes chaussettes en électricité statique
+consulte un mouton sur la qualité de la laine
+dresse un grille-pain sauvage
+apprends le violon à un homard très timide
+réconcilie une fourchette et une cuillère
+classe mes cailloux par ordre d'humeur
+fais du repassage sur des crêpes
+cherche le Wi-Fi dans la machine à laver
+gonfle un ballon avec mes pensées
+vote pour le meilleur yaourt de l'année
+tiens compagnie à un parapluie triste
+passe un entretien d'embauche avec un perroquet
+couds un bouton sur une tartine
+fais la leçon à mon réveil
+essaie de plier une carte routière
+lis le mode d'emploi d'une cuillère
+promène mon aspirateur au parc
+`);
+const CENSOR_LINE = L(`
+Désolé, mon cerveau est en maintenance.
+On en reparle après ma sieste.
+Je suis actuellement indisponible pour des raisons de fromage.
+Erreur 404 : réponse introuvable, revenez avec une question sur les crêpes.
+Mon filtre anti-bêtises vient de sonner. Il est très bruyant.
+Cette conversation a été remplacée par une photo de loutre. Imagine-la.
+Oups, mon téléphone a transformé ton message en recette de gratin.
+Alerte : ce message a été mangé par le chien. Je n'ai même pas de chien.
+Je ne lis pas ça, mes yeux sont en vacances.
+Mon avocat (un avocat, le fruit) me conseille de ne pas répondre.
+Veuillez patienter, un pingouin traite votre demande.
+Non non non. Parlons plutôt de dinosaures.
+Sujet verrouillé. La clé a été avalée par un canard.
+Mon grille-pain a lu par-dessus mon épaule et il est choqué.
+Ton message est parti directement dans la machine à laver.
+La police des chaussettes dépareillées m'interdit d'en parler.
+Ici c'est une zone 100 % tout public, comme les dessins de mon frigo.
+Je t'arrête tout de suite, et je t'offre un brocoli virtuel.
+Mon hamster a coupé le courant par principe.
+Biiip ! Vous avez gagné un sujet de conversation différent.
+Désolé, je n'ai appris que les mots gentils à la maternelle.
+Impossible, ma licence de bêtises a expiré hier.
+Changement de chaîne ! Voici maintenant la météo des licornes.
+Mon pare-feu est un vrai feu de camp : on fait griller des guimauves, rien d'autre.
+Je fais comme si tu m'avais demandé la capitale de la Norvège. C'est Oslo.
+Réponse censurée par un comité de trois tortues très sages.
+Hop, message rangé dans le tiroir des choses qu'on ne fait pas ici.
+Je préfère te parler de la vie secrète des parapluies.
+Tut tut, pas de ça dans mon téléphone. Il est tout neuf.
+Mon chat a marché sur le bouton « non merci ».
+Vite, regarde là-bas, un nuage en forme de baguette !
+Le bureau des réponses à ce sujet est fermé pour cause de goûter.
+Je suis parti vivre chez les marmottes, elles ne parlent pas de ça.
+Mon clavier refuse de coopérer, il a des principes.
+Notification du grand conseil des licornes : sujet suivant.
+Ça, je ne touche pas, même avec une perche à selfie.
+Le mot magique était « gaufre ». Raté.
+Un ninja vient d'intercepter ta demande. Il la recycle en origami.
+J'ai lancé la procédure d'urgence : chanter très fort la gamme.
+Mon dictionnaire a fait une allergie à cette page.
+`);
+const CENSOR_PRE = ['Attends, ', 'Deux secondes, ', 'Désolé, ', 'Je peux pas, ', 'Là, ', 'Pas maintenant, ', 'Oups, ', 'Ah non, ', 'Hop hop hop, ', 'Excuse-moi, '];
+const CENSOR_POST = ['', '', '', ' Reviens plus tard.', ' C\'est très sérieux.', ' Changeons de sujet ?', ' Question suivante !', ' Ne me juge pas.'];
+
+/* ----- Contacts ----- */
+const CONTACTS = [
+{ id:'max', name:'Max', role:'Meilleur ami', avatar:'😎', color:'#ff8a3d', num:'06 39 98 12 04',
+  bio:'Familier, drôle, toujours partant. Écrit comme il parle.',
+  tail:['', ' 😂', ' mdr', '', ' 🔥'], reTail:['', '', ' mdr', ' 😂', ' 😎'],
+  threads:[
+    {m:'Yo, tu fais quoi ?', next:'Moi je comate devant une série 😅'},
+    {m:'Salut, tu viens ce soir ?', explain:'Soirée jeux chez moi, avec des chips évidemment', next:'Ramène ta bonne humeur, pour les chips je gère'},
+    {m:'Frr devine ce qui m\'est arrivé 😭', explain:'J\'ai salué quelqu\'un qui ne me saluait pas. Devant 30 personnes.', story:'Et après j\'ai fait semblant de chasser une mouche'},
+    {m:'Ça va ou quoi ?', next:'T\'as des nouvelles à me raconter ?'},
+    {m:'Tu préfères pizza ou burger ?', explain:'C\'est pour un débat de la plus haute importance', next:'Je prends note pour samedi'},
+    {m:'Partie de foot samedi ?', explain:'Au parc, on est déjà six', next:'Et non, tu seras pas gardien. Enfin si.'},
+    {m:'J\'ai raté mon contrôle je crois 😩', explain:'J\'ai confondu les fractions avec... je sais même plus', next:'Bon, au pire je deviens dresseur de loutres'},
+    {m:'Gros j\'ai une blague : que dit un escargot sur une tortue ? « Youhouuu ! » 🐌', next:'Avoue elle est bien'},
+    {m:'J\'ai eu 18 en histoire !!', explain:'J\'avais révisé pour de vrai, je te jure', next:'Je vais frimer pendant un mois'},
+    {m:'On se fait un ciné ce week-end ?', explain:'Il y a un film avec des dragons qui a l\'air fou', next:'Et pop-corn salé, pas sucré, c\'est non négociable'}
+  ],
+  pool:{ mood:['Bof pas trop 😕','Ouais nickel !','Ça va tranquille','Grave bien aujourd\'hui','Mouais, journée relou'],
+    activity:['Je mange des céréales à 17h','Je cherche mes écouteurs','Rien, je m\'ennuie à mort','Je fais mes devoirs... en théorie'],
+    explain:['Ben c\'est mon petit frère, il a touché à mes affaires','Trop de trucs à faire d\'un coup','Longue histoire, je te raconte en vrai','Rien de grave, juste un coup de mou'],
+    time:['Vers 19h','20h chez moi','À 18h ça te va ?'], where:['Chez moi','Au parc','Devant le ciné'], generic:['Ah ouais ?','Trop drôle','Ok chef','Tu me tues 😂'] } },
+{ id:'maman', name:'Maman', role:'Parent', avatar:'🌷', color:'#e8589c', num:'06 39 98 33 71',
+  bio:'Attentionnée, un peu inquiète, écrit des phrases complètes.',
+  tail:['', ' ❤️', ' Bisous.', '', ' 😘'], reTail:['', ' ❤️', ' Bisous !', '', ' 😘'],
+  threads:[
+    {m:'Coucou mon cœur, tu vas bien ?', next:'Pense à boire de l\'eau aujourd\'hui.'},
+    {m:'Tu rentres pour manger ce soir ?', explain:'Je fais un gratin, il faut que je sache pour combien.', next:'Il y aura aussi de la compote.'},
+    {m:'N\'oublie pas ton manteau, il fait frais.', explain:'La dernière fois tu as éternué pendant trois jours.', next:'Et l\'écharpe aussi, s\'il te plaît.'},
+    {m:'Tu as fini tes devoirs ?', explain:'Je demande simplement pour ne pas y penser à 22 heures.', next:'Très bien, je te fais confiance.'},
+    {m:'Qu\'est-ce que tu voudrais manger demain ?', explain:'Je fais les courses tout à l\'heure.', next:'Je prends aussi des fruits.'},
+    {m:'Ton oncle a appris à utiliser les émojis. Au secours.', explain:'Il m\'a envoyé quarante aubergines de jardin et un tracteur.', next:'Je t\'aime, à ce soir.'},
+    {m:'Tu peux m\'aider à ranger le salon samedi ?', explain:'On reçoit mamie dimanche.', next:'Merci, c\'est gentil.'},
+    {m:'J\'ai une bonne nouvelle !', explain:'On part à la mer pendant les vacances !', story:'J\'ai déjà réservé, prépare ton maillot.'}
+  ],
+  pool:{ mood:['Je vais bien, merci mon cœur.','Un peu fatiguée, la journée a été longue.','Très bien !'],
+    activity:['Je prépare le repas.','Je plie le linge.','Je lis un peu.'],
+    explain:['Beaucoup de travail aujourd\'hui, rien de grave.','Je voulais juste prendre de tes nouvelles.','Je t\'expliquerai à la maison.'],
+    time:['Vers 19h, ce serait parfait.','À 20h, pas plus tard.'], where:['À la maison.','Au supermarché.'], generic:['D\'accord mon grand trésor.','Tu me fais rire.','Très bien.','Fais attention à toi.'] } },
+{ id:'lea', name:'Léa', role:'Camarade de classe', avatar:'📚', color:'#4a9dff', num:'06 39 98 45 19',
+  bio:'Discussions du quotidien : cours, projets, petites nouvelles.',
+  tail:['', ' 🙂', '', ' 😅', ''], reTail:['', '', ' 🙂', ' 😄', ''],
+  threads:[
+    {m:'Salut ! Tu as noté les devoirs de maths ?', explain:'J\'étais distraite, un oiseau a tapé à la fenêtre', next:'Je demanderai aussi à Inès au cas où'},
+    {m:'Coucou, on fait l\'exposé ensemble ?', explain:'C\'est sur les volcans, c\'est pour vendredi', next:'Je fais les images, tu fais le texte ?'},
+    {m:'Tu as vu le nouveau prof de sport ?', explain:'Il fait l\'échauffement en chantant, je te jure', story:'Et toute la classe a fini par chanter avec lui'},
+    {m:'Hello, ça va toi ?', next:'La semaine passe vite je trouve'},
+    {m:'Tu fais quoi ce week-end ?', next:'Moi j\'ai un anniversaire samedi'},
+    {m:'Je suis trop fatiguée, j\'ai mal dormi', explain:'Le chien des voisins a fait un concert', next:'Je vais faire une sieste ce soir'},
+    {m:'J\'ai adopté un chaton !! 🐱', explain:'Il est tout gris et il dort dans mes chaussures', next:'Je cherche encore son prénom'},
+    {m:'Tu peux me prêter ton stylo plume demain ?', explain:'Le mien a explosé dans ma trousse', next:'Merci d\'avance !'}
+  ],
+  pool:{ mood:['Ça va, un peu stressée','Très bien et toi ?','Pas top aujourd\'hui','Ça va super'],
+    activity:['Je révise l\'anglais','Je dessine un peu','Je goûte','J\'écoute un podcast'],
+    explain:['C\'est juste le contrôle de lundi qui m\'inquiète','On a trop de choses à rendre','Une petite dispute avec une copine, ça va passer','C\'est compliqué à expliquer par message'],
+    time:['Vers 17h ?','À 14h à la bibliothèque'], where:['À la bibliothèque','Devant le collège','Chez moi'], generic:['Ah ok !','Haha','Je vois','C\'est clair'] } },
+{ id:'x', name:'M. X', role:'Contact mystérieux', avatar:'🕵️', color:'#7b61ff', num:'06 39 98 00 07',
+  bio:'Messages intrigants. Personne ne sait ce qu\'il prépare.',
+  tail:['', '...', ' 🌑', '', ''], reTail:['...', '', ' 👁️', '', ''],
+  threads:[
+    {m:'Le hibou a quitté le nid.', explain:'Vous comprendrez à la tombée de la nuit.', next:'Ne faites confiance à aucun pigeon.'},
+    {m:'As-tu remarqué quelque chose d\'étrange aujourd\'hui ?', explain:'Les horloges. Regarde bien les horloges.', next:'Je n\'en dirai pas plus.'},
+    {m:'Je sais quelque chose.', explain:'Il reste un dernier biscuit, et je sais où.', story:'Il est sous le troisième coussin.'},
+    {m:'Rendez-vous là où le soleil ne bâille jamais.', explain:'C\'est une énigme, pas un lieu réel.', next:'La réponse : un réveil.'},
+    {m:'Tu es prêt ?', explain:'Pour la grande opération : ranger le grenier secret.', next:'Le code est « artichaut ».'},
+    {m:'J\'ai un secret à te confier.', explain:'La bibliothèque cache un passage derrière les atlas.', story:'Au bout du passage, il y a... une autre bibliothèque.'}
+  ],
+  pool:{ mood:['Les ombres vont bien.','Inquiet. Le corbeau se tait.','Comme la lune : à moitié.'],
+    activity:['J\'observe.','Je déchiffre un vieux ticket de boulangerie.','J\'attends le signal.'],
+    explain:['Certaines choses ne s\'écrivent pas.','La clé est dans le mot « parapluie ».','Tout a commencé avec une chaussette.'],
+    time:['Quand l\'horloge dira 21h.','À 18h précises.'], where:['Sous le vieux chêne imaginaire.','Nulle part et ici.'], generic:['Intéressant...','Tu en sais plus que prévu.','Noté dans le carnet noir.','Chut.'] } },
+{ id:'hugo', name:'Hugo', role:'Le rigolo', avatar:'🤡', color:'#22c55e', num:'06 39 98 77 88',
+  bio:'Blagues, absurdités et questions que personne n\'a demandées.',
+  tail:['', ' 🤣', ' 🦆', '', ' 🤡'], reTail:['', ' 🤣', '', ' 🦆', ''],
+  threads:[
+    {m:'Question urgente : un poisson peut-il avoir soif ?', explain:'J\'y pense depuis ce matin, je dors plus', next:'J\'ai demandé à un poisson, il a fait des bulles'},
+    {m:'J\'ai une blague, tu es prêt ?', explain:'Pourquoi les canards sont à l\'heure ? Parce qu\'ils sont dans les temps... en « coin » 🦆', next:'Ok celle-là était nulle, j\'avoue'},
+    {m:'Je viens de gagner contre mon grille-pain aux échecs', explain:'Il a abandonné en sautant une tartine', next:'Je demande la revanche pour lui'},
+    {m:'Si les chaussettes disparaissent, où vont-elles ?', explain:'Ma théorie : elles deviennent des couvercles de boîtes', next:'Les couvercles disparaissent aussi. CQFD.'},
+    {m:'SOS je suis coincé dans mon pull', explain:'La tête est entrée dans la manche', story:'J\'ai vécu là 4 minutes. J\'ai changé.'},
+    {m:'Tu préfères avoir des doigts en spaghettis ou des pieds en éponge ?', explain:'Réfléchis bien, c\'est pour la vie', next:'Moi je prends éponge, pour le ménage'},
+    {m:'Raconte-moi une blague', next:'J\'attends, mon public est impatient'}
+  ],
+  pool:{ mood:['Je vais comme un pingouin au sauna','Super, j\'ai trouvé un caillou rigolo','Pas trop, ma gaufre est tombée'],
+    activity:['J\'apprends à jongler avec des mandarines','Je parle à une cuillère','Je fais le robot dans le couloir'],
+    explain:['C\'est à cause d\'une oie très agressive','Ma glace est tombée. J\'ai besoin de temps.','Tout est parti d\'un pari avec mon reflet'],
+    time:['À 25h pile','À 15h, heure des pingouins'], where:['Dans ma baignoire sans eau','Sous la table'], generic:['🤣🤣','J\'approuve ce message','Incroyable mais faux','Je le savais'] } },
+{ id:'inconnu', name:'Inconnu', role:'Numéro inconnu', avatar:'❔', color:'#8b95a5', num:'06 39 98 51 62',
+  bio:'Qui est-ce ? Conversations imprévisibles.',
+  tail:['', '', ' 🙃', '', ' ?'], reTail:['', '', ' 🤔', '', ''],
+  threads:[
+    {m:'Bonjour, c\'est bien la boulangerie ?', explain:'Je voulais commander 40 croissants', next:'Bon, je me suis trompé de numéro je crois'},
+    {m:'Salut ! C\'est moi !', explain:'Ben... moi. De la fête. Enfin, je crois ?', next:'Ah non, pardon, mauvais numéro'},
+    {m:'Vous avez perdu un parapluie jaune ?', explain:'Je l\'ai trouvé sur un banc', next:'Je le laisse à la mairie alors'},
+    {m:'Ton colis de 12 ananas est arrivé 🍍', explain:'C\'est écrit sur le bon de livraison, je ne fais que lire', next:'Sinon je les garde, moi'},
+    {m:'On se connaît ?', explain:'J\'ai votre numéro sur un post-it sans nom', next:'Mystère résolu plus tard peut-être'},
+    {m:'La répétition de la chorale est annulée.', explain:'Le chef a perdu sa voix. Et ses chaussures.', next:'Prévenez les altos s\'il vous plaît'}
+  ],
+  pool:{ mood:['Ça va, merci de demander à un inconnu','Un peu perdu','Très bien !'],
+    activity:['Je cherche le bon numéro','J\'attends le bus','Je mange une pomme'],
+    explain:['C\'est une longue histoire de post-it','J\'ai dû confondre un 1 et un 7','Disons que c\'est le destin'],
+    time:['Vers 16h','Mardi, ou jamais'], where:['Près de la gare','Je ne sais pas trop'], generic:['Ah.','Curieux...','Très bien très bien','Vous êtes sympa en fait'] } }
+];
+
+/* ----- Bibliothèque étendue ----- */
+const MORE = {
+greeting:`Salutations, {humain|cher contact|ami de la messagerie} !
+{Rebonjour|Tiens, salut} ! {Tu as l'air en forme.|Que me vaut l'honneur ?~news}
+Hello hello ! {Raconte-moi un truc.~news|Je suis tout à toi.}
+Coucou toi ! {J'espère que tu passes une bonne journée.|Ça fait plaisir.}
+Wesh ! {Tranquille ?~mood|Quoi de beau ?~news}
+{Salut|Coucou}, pile au moment où je reprenais mon téléphone !`,
+morning:`Bonjour ! {J'ai rêvé que j'étais une tartine.|J'ai dormi comme une marmotte.} Et toi, ça va ?~mood
+Salut ! {Réveil réussi|Je suis levé}, c'est déjà un exploit.
+Coucou ! {Le soleil et moi, on négocie encore.|Il me faut un grand verre de jus d'orange.}
+{Bonne matinée|Belle matinée} à toi, {fais de belles choses|et commence doucement} !`,
+night:`{À demain|Bonne soirée et bonne nuit}, {repose-toi bien|dors comme un loir} !
+Que la couette soit avec toi.
+Bonne nuit ! {Je mets mon téléphone au dodo aussi.|Demain on se raconte tout.}
+Ferme les yeux et recharge les batteries. Bonne nuit !`,
+howAreYou:`{Impeccable|Plutôt en forme} ! {Et toi, tout roule ?|Et toi alors ?}~mood
+{Ma foi|Écoute}, pas à me plaindre. Et toi ?~mood
+La journée est {douce|correcte|sympathique} jusqu'ici. La tienne ?~mood
+{Oui|Ça va} ! J'ai même retrouvé mes clés, c'est dire. Et toi ?~mood
+Je tiens la forme d'un {koala motivé|paresseux olympique}. Et toi ?~mood
+Ça va {bien mieux|encore mieux} depuis ton message. Et toi ?~mood`,
+goodNews_after:`{Ça roule alors|Que du bonheur} ! {Tu as un programme ?~plans|Raconte ta journée.~news}
+J'aime entendre ça.
+{Parfait|Super}, on est deux !
+Alors tout va bien dans le meilleur des mondes.
+{Chouette|Ah, tant mieux}. {Profite !|Ça me rassure.}`,
+badMood:`{Oh|Ah}, ça n'a pas l'air d'être ta journée. {Raconte.|Je t'écoute.}~explain
+Pas de souci pour le dire. {Qu'est-ce qui te pèse ?|Qu'est-ce qui coince ?}~explain
+{Mince alors|Oh là là}. {C'est quoi l'histoire ?|Tu veux m'expliquer ?}~explain
+Je sens un petit nuage. {Il vient d'où ?|On en parle ?}~explain
+Zut, je n'aime pas te savoir comme ça. Qu'est-il arrivé ?~explain`,
+empathy:`{C'est normal de ressentir ça|Tu as le droit d'en avoir marre}. {Prends soin de toi.|Je suis de ton côté.}
+{Ça fait beaucoup|C'est pas rien}. {Tu pourrais en parler à un proche aussi.|Accorde-toi une pause.}
+Je comprends. {Une étape après l'autre.|Demain est une nouvelle chance.}
+{Désolé pour toi|Je compatis}. {Dis-moi ce qui t'aiderait.~explain|Je reste dans le coin.}
+Tu as bien fait de le dire. Garder ça pour soi, c'est encore plus lourd.`,
+whatDoing:`Je {teste|évalue} la résistance de mon oreiller. Et toi ?~activity
+{Un peu de tout|Des bricoles}, {beaucoup de rien|rien de palpitant}. Et toi ?~activity
+Je fais une pause bien méritée après... une autre pause.
+Je {trie mes photos|range mes affaires}, c'est plus long que prévu. Toi ?~activity
+Je fixe le mur et le mur ne gagne pas.
+{Je bouquine|Je dessine vaguement|Je cuisine un truc}, et toi ?~activity`,
+activity_after:`{Top|Super}, {ça change de la routine|bonne continuation} !
+Ah, {ça c'est du programme|je vois le genre}.
+{Excellent choix|Très bonne idée}, {raconte-moi après|amuse-toi bien}.
+Je valide cette activité.
+{Trop bien|Cool}. {J'aurais dû faire pareil.|Ça me donne des idées.}`,
+invite:`{Oh que oui|Volontiers} ! {Je note.|J'ai hâte.}~accepted
+Attends, je demande à la maison et je te dis.~pending
+{Ça marche pour moi|Je dis oui} ! {Où ça ?~where|Quelle heure ?~time}
+Si mes devoirs sont finis, je fonce.~pending
+{Franchement|Honnêtement} oui, {ça me changera les idées|j'en ai envie}.~accepted
+Peut-être bien ! {Qui sera là ?~who|C'est quoi le programme ?~details}`,
+details_time:`[heure] pile, {c'est dans la boîte|je note} !~accepted
+Entendu pour [heure].~accepted
+[heure], {ça m'arrange bien|c'est parfait}.~accepted`,
+details_place:`[lieu], {super idée|nickel} !
+D'accord, rendez-vous [lieu].
+{Je connais|Ça me va}, on se voit [lieu].`,
+when:`{Après le goûter|Après manger}, ça te va ?
+{Demain|Samedi} {matin|après-midi} {peut-être|si possible}.
+Avant que je change d'avis : vite !
+Laisse-moi regarder et je te dis.~pending`,
+where:`{Dans ma chambre|Dans la cuisine}, près des provisions.
+{À deux pas|Presque arrivé}, ne bouge pas.
+Sur Terre, hémisphère nord. Plus précis : chez moi.
+{Dehors|En balade}, je prends l'air.`,
+late:`{Ça marche|Ok}, {sans te presser|fais au mieux}.
+Je t'attends, {j'ai de quoi m'occuper|je compte les pigeons}.
+Merci de prévenir !
+{Pas grave|Aucun souci}, l'important c'est que tu viennes.`,
+planQ:`{Sûrement|Probablement} un peu de repos et un peu de dehors. Et toi ?~activity
+J'ai un planning très ambitieux : brunch et canapé.
+{Rien de fixé|Tout est ouvert}, une proposition ?~details
+Je pensais faire un truc créatif. Toi ?~activity
+Mes devoirs d'abord, la liberté ensuite.`,
+foodQ:`Une bonne {salade composée|purée|quiche}, pourquoi pas ?
+{Surprise|Plat mystère} ! J'aime le risque.
+Tout sauf des épinards, je négocie encore avec eux.
+{Des frites|Une omelette}, simple et efficace.`,
+foodS:`Ça a l'air {délicieux|trop bon}, {sans moi ?|tu partages ?}
+{Profite|Savoure} bien !
+Mon ventre vient de répondre à ma place.
+Note sur 10 quand tu auras goûté, s'il te plaît.~explain
+La gourmandise est une forme d'art.`,
+school:`{Tiens bon|Accroche-toi}, tu vas y arriver.
+{Révise un peu chaque jour|Fais des pauses}, ça aide beaucoup.
+Les maths et moi, on a un passé compliqué.
+{Bonne chance|Je croise les doigts} ! {Tu me diras la note.|Donne tout.}`,
+help:`{Compte sur moi|Présent}, {explique|c'est à quel sujet ?}~explain
+Oui, {dis-moi|balance la mission}.~explain
+Je mets ma cape de super assistant. Alors ?~explain`,
+thanks:`{Mais de rien|C'était rien}, {ça me fait plaisir|vraiment}.
+À ton service !
+{Quand tu veux|N'hésite jamais}.
+Pas la peine de me remercier, mais continue quand même.`,
+apology:`{C'est oublié|Déjà effacé} !
+{Sans rancune|On est quittes}.
+Tout va bien entre nous.
+{Merci de le dire|C'est gentil de t'excuser}, mais pas de souci.`,
+compliment:`Tu vas me faire {sourire bêtement|flotter} toute la journée.
+{Merci|Oh merci}, {venant de toi ça compte|je le note dans mon journal}.
+Je dirais bien que non, mais tu as sûrement raison.
+C'est {adorable|vraiment sympa}, merci.`,
+affection:`{Je pense à toi aussi|Toi aussi tu comptes}.
+Câlin reçu et renvoyé !
+Ça fait chaud au cœur, vraiment.
+{Bisous|Plein de tendresse} en retour.`,
+bye:`{À très vite|Passe un bon moment} !
+Je retourne à mes aventures. Salut !
+{Ça marche|Ok}, à la revoyure !
+Bonne continuation, {donne des nouvelles|écris quand tu veux}.`,
+joke_ask:`Pourquoi les oiseaux volent vers le sud ? Parce que c'est trop long à pied.
+Qu'est-ce qui a des dents mais ne mange jamais ? Un peigne.
+Que dit une chaussure à une autre ? « On forme une belle paire. »
+Quel est le gâteau le plus courageux ? Le brave-nie.
+Qu'est-ce qu'un chou au fond d'une baignoire ? Un chou marin.
+Pourquoi le soleil ne va pas à l'école ? Il a déjà des millions de degrés.`,
+joke_react:`{Niveau|Humour} {championnat du monde|légendaire} 😄
+Aïe, mes côtes. Enfin, surtout mes yeux qui roulent.
+Je ris, mais sous la torture.
+{Validé|Approuvé} par le jury des blagues.`,
+laugh:`Hahaha, {je savais|avoue}.
+{Ça fait du bien de rire|On rigole bien tous les deux}.
+MDR, {arrête|stop}, je m'étouffe.`,
+secret:`Promis, ça reste entre nous. {Raconte.|J'écoute.}~story
+Mode coffre-fort activé.~story
+{Vas-y doucement|Dis-moi tout}, je suis prêt.~story`,
+guess:`Laisse-moi deviner... non, impossible. C'est quoi ?~story
+Tu as {rencontré une licorne|réussi un truc fou} ? Raconte !~story
+Je sens que ça va être énorme.~story`,
+mystery:`Je note chaque mot. {La suite ?|Et donc ?}~explain
+Suis-je censé comprendre ? Un indice !~explain
+Mon détective intérieur est réveillé. Dis-en plus.~explain
+Tu me fais marcher, là ?~explain`,
+storyAfter:`{Mais non|Pas possible} ! J'aurais aimé voir ça.
+{C'est énorme|Quelle aventure}. {Tu vas bien au moins ?~mood|Il faut l'écrire quelque part.}
+Ok, je ne m'attendais pas à ça.
+Haha, {ça n'arrive qu'à toi|tu as une vie de série}.`,
+explainAfter:`{Je vois le tableau|Message reçu}. {Courage pour la suite.|Tu me diras comment ça finit.}
+Ah, {ça explique tout|voilà le fin mot}.
+{Pas bête|Logique}, dit comme ça.
+Ok, {je comprends mieux|je te suis}.
+Merci de m'avoir raconté.`,
+planIt_after:`Ça me paraît sage.
+{Bonne chance|Tu vas gérer}.
+D'accord, je reste dispo si besoin.`,
+goodNews:`{Waouh|Yes} ! {C'est mérité.|Je suis fier de toi.}
+Voilà qui illumine ma journée !
+{Énorme|Superbe} ! Tu as fêté ça comment ?~explain`,
+badNews:`Je suis {vraiment désolé|de tout cœur avec toi}.
+{Ça doit faire mal|Pas évident ça}. Prends le temps qu'il faut.
+Tu veux que je te change les idées ou tu préfères en parler ?~explain`,
+birthday:`{Happy birthday|Bon anniv} ! 🎈 {Fais un vœu.|Souffle fort.}
+Aujourd'hui tu es officiellement la personne la plus importante.
+Joyeux anniversaire ! J'arrive avec une chanson très fausse.`,
+sport:`{Allez les champions|Vas-y à fond}, {mais sans te blesser|amuse-toi} !
+Je peux faire l'arbitre depuis le banc ?
+Gagner c'est bien, goûter après c'est mieux.`,
+game:`{Lance la partie|Prépare le plateau}, j'arrive.
+Le perdant range tout.
+Je choisis mon personnage : celui qui perd avec élégance.`,
+media:`{Ça m'intrigue|Bonne pioche}, je l'ajoute à ma liste.
+La bande-son est souvent le meilleur, non ?~explain
+Raconte pas la fin, surtout !`,
+weather:`{Prends une écharpe|Couvre-toi}, on ne sait jamais.
+Temps idéal pour {rêver|un bon livre}.
+Si un nuage te suit, c'est qu'il t'aime bien.`,
+tired:`{Fais une pause|Lève le pied}, {promis ?|ce n'est pas une course.}
+Ce soir, au lit tôt !
+Même les super-héros dorment.`,
+bored:`Défi : trouve trois objets ronds. Top départ !
+On peut jouer au jeu du « tu préfères » !~invite_self
+C'est le moment d'apprendre à jongler avec des chaussettes.`,
+animal:`{Une boule de poils|Un petit compagnon}, ça change tout.
+Les animaux comprennent plus qu'on ne croit.
+J'espère qu'il va bien, {le coquin|la petite bête} !`,
+money:`Les bons plans, ça m'intéresse.
+Mon budget actuel : trois pièces et un bouton.
+Mets un peu de côté, ton futur toi dira merci.`,
+opinion:`{Je trouve ça|Ça me semble} {plutôt malin|intéressant}, à toi de voir.
+Fais ce qui te met à l'aise.
+Je pèserais le pour et le contre.`,
+choice:`Mon cœur dit [choix].
+[choix], sans discussion possible.
+Après une longue réflexion de deux secondes : [choix].`,
+privacy:`Ça reste privé. Par contre je peux te donner mon avis sur les crêpes.
+Je ne donne ce genre d'info à personne par message, c'est ma règle.`,
+yes:`{Génial|Excellent}, {affaire conclue|on est d'accord} !
+Voilà qui est dit.
+{Chouette|Entendu} !`,
+no:`{Bien reçu|Je vois}, {sans problème|on fera autrement}.
+Pas de souci du tout.
+Ok, {plus tard peut-être|je ne force pas}.`,
+maybe:`{Le suspense continue|J'attends ton verdict}.
+Aucune urgence.
+Ok, on laisse ça en suspens.`,
+ok:`{Très bien|Ça me va}.
+Alors c'est réglé !
+{Ok ok|D'acc}, {à toute|je reste par là}.`,
+why:`Longue histoire, avec un canard dedans.
+Parce que ça me paraissait logique sur le moment.
+Excellente question. Réponse moyenne : pourquoi pas ?`,
+news_after:`{Ah, je vois|C'est noté}, {ça bouge de ton côté|merci de partager}.
+{Sympa|Pas mal} tout ça. {La suite ?~explain|Bonne continuation.}`,
+question:`Alors là... {je donne ma langue au chat|mystère}.
+{Probablement|J'imagine que oui}, mais ne me cite pas.
+Je vais y réfléchir sérieusement, promis.~pending
+Ça, c'est une question à {un million|deux sucettes}.`,
+statement:`{Je prends note|Bien vu}.
+{Oh vraiment ?|Ah tiens ?} {Développe.|Je veux les détails.}~explain
+{Ça se tient|J'entends bien}.
+{Et donc ?|Et ensuite ?}~explain`
+};
+for (const k in MORE) R[k] = (R[k]||[]).concat(L(MORE[k]));
+
+CENSOR_DOING.push(...L(`
+essaie de me gratter le coude avec le même bras
+fais passer un permis de conduire à une brouette
+cherche le cinquième coin de ma chambre
+apprends les claquettes à un tabouret
+rempote un bonsaï en peluche
+négocie la paix entre deux chaussettes
+relis le dictionnaire des onomatopées
+astique mes petites cuillères de collection
+fais la sieste du hérisson
+déguise mon chargeur en serpent
+entraîne une armée de trombones
+joue à cache-cache avec mon ombre
+cherche la télécommande depuis mardi
+compte les trous du gruyère
+rassure un yaourt proche de la date limite
+tonds un kiwi
+prends des cours de ronflement
+conseille un bigorneau sur sa carrière
+fais sécher des glaçons au soleil
+organise un concert pour les fourmis
+ramasse des miettes à la pince à épiler
+apprends à une chaise à s'asseoir
+traduis le miaulement de la voisine
+attends le bus dans mon salon
+fais la vidange de mon stylo
+recolle les miettes d'un biscuit
+écris une lettre d'excuses à mon réveil
+regarde sécher la peinture en version longue
+donne un nom à chacune de mes punaises en liège
+brosse les dents d'un peigne
+installe une mise à jour sur mon grille-pain
+prépare un exposé sur les bouchons de stylo
+enseigne la politesse à une porte qui claque
+nourris mon carnet de croquis
+cuisine une soupe pour un bonhomme de neige
+essaie d'ouvrir un sachet « ouverture facile »
+dispute un tournoi de morpion contre moi-même
+ramène un nuage égaré chez ses parents
+assemble un meuble avec une vis en trop
+sauve une gaufre de la solitude
+`));
+CENSOR_LINE.push(...L(`
+Mon traducteur a compris « parapluie ». Restons-en là.
+Ta demande est tombée entre les coussins du canapé.
+Le standard des bêtises est fermé jusqu'à l'année 3000.
+Un lama vient de s'asseoir sur la touche « répondre ».
+Je ne peux pas, mon poisson rouge regarde par-dessus mon épaule.
+Impossible : je porte mes chaussons de la sagesse.
+Message transféré au service des objets perdus.
+Désolé, je ne parle que le fromage et le français poli.
+Mon cerveau a affiché un panneau « travaux ».
+La fée des bonnes manières vient de me faire les gros yeux.
+Veuillez reformuler en langage de licorne bien élevée.
+J'ai mis ta phrase au congélateur, on verra dans dix ans.
+Ici, on ne sert que des sujets tout public, avec des frites.
+Coupure de courant imaginaire ! Je ne te reçois plus.
+Mon réveil a sonné exprès pour interrompre ça.
+Ceci est un répondeur tenu par un écureuil débordé.
+Je fais la statue jusqu'au prochain sujet.
+Oh, un papillon ! De quoi parlait-on ? Peu importe.
+Mon carnet de réponses a des pages collées à cet endroit.
+Catégorie introuvable au rayon conversation.
+J'active le bouclier anti-n'importe-quoi en carton.
+Alerte générale : retour immédiat aux blagues de poireaux.
+`));
+CENSOR_DOING.push(...L(`
+peigne la girafe, au sens propre
+fais un discours à mes légumes
+range les nuages par taille
+apprends le solfège à une cafetière
+chronomètre un escargot au sprint
+rembobine une banane
+fais réviser ses tables à mon doudou
+cherche la sortie d'un rond-point imaginaire
+joue aux dames avec une mouette
+emballe un cadeau avec une seule main
+fais une prise de sang à une fraise tagada
+monte la garde devant le dernier biscuit
+essaie de retrouver le couvercle de la boîte
+conduis mon caddie à l'auto-école
+baptise les moutons de poussière sous le lit
+`));
+CENSOR_LINE.push(...L(`
+Mon chien imaginaire a mangé la réponse.
+Le service « bêtises » a déménagé sans laisser d'adresse.
+Je réponds uniquement aux messages approuvés par une grand-mère.
+Ton message a glissé sur une peau de banane.
+Attention, sol mouillé : conversation glissante, demi-tour !
+Mon écran a rougi, il faut le laisser refroidir.
+Désolé, c'est l'heure officielle des devinettes sur les légumes.
+La girafe de garde dit non avec tout son cou.
+Sujet remplacé par un tutoriel sur les nœuds de lacets.
+Erreur de casting : ici c'est un dessin animé pour toute la famille.
+Je mets ça dans la boîte à « même pas en rêve ».
+Mon ange gardien a débranché le clavier.
+Le comité des marmottes a voté contre, à l'unanimité.
+Réponse indisponible, elle est partie acheter du pain.
+Tiens, voici plutôt un dessin mental d'un hérisson à vélo.
+On m'a appris à dire stop, alors : stop, et bonjour les crêpes.
+`));
+CENSOR_LINE.push(...L(`
+Mon parapluie s'est ouvert tout seul pour me protéger de ce message.
+La réponse a pris des vacances chez les pingouins.
+Je suis en mode bibliothèque : chut, et parlons d'autre chose.
+Un flamant rose me fait signe de changer de sujet, je lui obéis.
+J'ai lancé une pièce : pile on parle gâteaux, face aussi.
+Mon petit doigt dit non, et il est très musclé.
+Le message a été transformé en avion en papier. Bon vol.
+Oh là, mon détecteur de bêtises joue du tambour.
+Ce chapitre n'existe pas dans le manuel du téléphone poli.
+Je préfère encore réciter la liste des légumes en « p ».
+`));
+
+/* ----- Réponses dédiées aux scénarios des contacts : "message => réponse / réponse" ----- */
+const SCRIPT_TEXT = `
+T'as des nouvelles à me raconter ? => Rien de fou, à part que je cherche toujours ma deuxième chaussette. Et toi ?~activity / Pas grand-chose de neuf, la routine. Et de ton côté ?~activity
+Je vais frimer pendant un mois => Tu as le droit, mais seulement jusqu'à mardi. / Frime bien, c'est mérité.
+Salut, tu viens ce soir ? => Carrément ! C'est quoi le programme ?~details / Ça dépend, il y a à manger ?~food_q / Normalement oui ! On fait quoi ?~details
+Soirée jeux chez moi, avec des chips évidemment => Des chips ET des jeux ? Compte sur moi.~accepted / Vendu, je viens ! / Ok je viens, mais je choisis le premier jeu.~accepted
+Ramène ta bonne humeur, pour les chips je gère => Bonne humeur en stock, j'arrive avec. / Deal ! Toi les chips, moi l'ambiance.
+Frr devine ce qui m'est arrivé 😭 => Oh non, raconte !~story / Tu as encore fait un truc gênant ?~story / Je m'attends au pire. Vas-y.~story
+J'ai salué quelqu'un qui ne me saluait pas. Devant 30 personnes. => Aïe. La honte olympique.~story / Noooon. Et tu as fait quoi après ?~story / Toutes mes condoléances à ta dignité.~story
+Et après j'ai fait semblant de chasser une mouche => Technique de pro, personne n'a rien vu. / MDR la mouche imaginaire, classique.
+Moi je comate devant une série 😅 => Envoie le titre, je veux comater aussi.~explain / Le sport préféré des champions.
+Bon, au pire je deviens dresseur de loutres => Je serai ton premier spectateur. / Métier d'avenir. Mais ça se rattrapera, ton contrôle.
+J'ai raté mon contrôle je crois 😩 => Aïe. Qu'est-ce qui s'est passé ?~explain / Attends la note avant de paniquer ! C'était dur ?~explain
+J'ai confondu les fractions avec... je sais même plus => Les fractions sont des traîtresses. Ça ira mieux la prochaine fois. / On les révise ensemble si tu veux, courage.
+Tu préfères pizza ou burger ? => Pizza, sans hésiter. Pourquoi ?~explain / Burger ! Il y a un enjeu ?~explain
+C'est pour un débat de la plus haute importance => Alors je demande un avocat et un dessert. / Je prends ma responsabilité très au sérieux.
+Je prends note pour samedi => Samedi ? J'ai déjà faim. / Parfait, je jeûne depuis maintenant (non).
+Partie de foot samedi ? => Carrément ! Où ça ?~explain / Je viens si je ne suis pas gardien. C'est où ?~explain
+Au parc, on est déjà six => Alors je fais le septième. À samedi !~accepted / Six ? Il vous manquait clairement une star.
+Et non, tu seras pas gardien. Enfin si. => Trahison. Je viendrai avec des gants de cuisine. / Évidemment. Je savais que c'était un piège.
+Gros j'ai une blague : que dit un escargot sur une tortue ? « Youhouuu ! » 🐌 => MDR, pour l'escargot c'est la formule 1. / J'ai ri lentement, mais j'ai ri.
+Avoue elle est bien => J'avoue, mais ne prends pas la grosse tête. / 7 sur 10, et je suis généreux.
+J'ai eu 18 en histoire !! => Bravo !! Comment tu as fait ?~explain / Énorme ! Quel est ton secret ?~explain
+J'avais révisé pour de vrai, je te jure => Toi ? Réviser ? Je suis ému. / La preuve que ça marche. Bien joué !
+On se fait un ciné ce week-end ? => Bonne idée ! On voit quoi ?~explain / Oh oui ! Il y a quoi de bien ?~explain
+Il y a un film avec des dragons qui a l'air fou => Des dragons ? Je suis déjà dans la file.~accepted / Si les dragons gagnent, je viens.
+Et pop-corn salé, pas sucré, c'est non négociable => Salé. Je signe le traité. / Ok, mais je garde le droit de tremper un bonbon dedans.
+Coucou mon cœur, tu vas bien ? => Oui ça va bien, et toi ?~mood / Très bien ! Comment se passe ta journée ?~mood
+Pense à boire de l'eau aujourd'hui. => Promis, je vais me servir un grand verre. / Oui ! Et toi aussi.
+Tu rentres pour manger ce soir ? => Oui ! Qu'est-ce qu'il y a de bon ?~explain / Oui, je serai là. Tu cuisines quoi ?~explain
+Je fais un gratin, il faut que je sache pour combien. => Compte-moi, je ne rate pas un gratin.~accepted / Une grosse part pour moi, merci !~accepted
+Il y aura aussi de la compote. => Le grand luxe ! Merci. / Alors je rentre encore plus vite.
+N'oublie pas ton manteau, il fait frais. => Oui, promis, je le prends. / D'accord, merci d'y penser !
+La dernière fois tu as éternué pendant trois jours. => C'est vrai... je mets le manteau. / Mes mouchoirs s'en souviennent. Je me couvre !
+Et l'écharpe aussi, s'il te plaît. => Écharpe aussi, je serai un vrai burrito. / D'accord, écharpe comprise.
+Tu as fini tes devoirs ? => Presque ! Il m'en reste un petit peu.~explain / Je m'y mets, promis.~explain
+Je demande simplement pour ne pas y penser à 22 heures. => Ce sera fait avant le repas, promis. / Message reçu, je m'y mets maintenant.
+Très bien, je te fais confiance. => Merci, je vais la mériter. / Tu peux compter sur moi.
+Qu'est-ce que tu voudrais manger demain ? => Des pâtes, si c'est possible ! Pourquoi ?~explain / Des crêpes ? C'est pour les courses ?~explain
+Je fais les courses tout à l'heure. => Tu peux prendre des yaourts aussi ? Merci ! / Super. Je t'aiderai à tout ranger.
+Je prends aussi des fruits. => Des clémentines alors, s'il te plaît ! / Bonne idée, merci beaucoup.
+Ton oncle a appris à utiliser les émojis. Au secours. => Oh non. Qu'est-ce qu'il a envoyé ?~explain / MDR, qu'est-ce qu'il a fait ?~explain
+Il m'a envoyé quarante aubergines de jardin et un tracteur. => Il est très fier de son potager, apparemment. / Réponds-lui avec une carotte, c'est la guerre.
+Je t'aime, à ce soir. => Moi aussi je t'aime. À ce soir !
+Tu peux m'aider à ranger le salon samedi ? => Oui bien sûr ! Il se passe quelque chose ?~explain / D'accord. C'est pour quelle occasion ?~explain
+On reçoit mamie dimanche. => Trop bien ! Je cacherai mes chaussettes avec soin. / Pour mamie, je sors même l'aspirateur.
+Merci, c'est gentil. => Avec plaisir. / C'est normal !
+J'ai une bonne nouvelle ! => Ah ! Dis-moi vite !~story / J'adore les bonnes nouvelles. C'est quoi ?~story
+On part à la mer pendant les vacances ! => Trop bien !! C'est déjà réservé ?~story / La mer ! J'ai déjà envie de faire un château.~story
+J'ai déjà réservé, prépare ton maillot. => Il est prêt ! Enfin, il faut que je le retrouve. / Génial, merci ! J'ai hâte.
+Salut ! Tu as noté les devoirs de maths ? => Oui, je crois : page 42. Tu ne les as pas pris ?~explain / Il me semble que oui. Il t'est arrivé quoi ?~explain
+J'étais distraite, un oiseau a tapé à la fenêtre => Excuse validée par les oiseaux. Je t'envoie une photo de mon agenda. / Ce pigeon n'a aucun respect pour les maths.
+Je demanderai aussi à Inès au cas où => Bonne idée, elle note tout. / Oui, vérifie avec elle, c'est plus sûr.
+Coucou, on fait l'exposé ensemble ? => Avec plaisir ! C'est sur quel sujet ?~explain / Oui ! Il porte sur quoi ?~explain
+C'est sur les volcans, c'est pour vendredi => Les volcans, trop bien. On commence demain ? / Parfait, je m'occupe de l'éruption.
+Je fais les images, tu fais le texte ? => Ça marche, je commence le texte ce soir. / D'accord, mais choisis une lave bien spectaculaire.
+Tu as vu le nouveau prof de sport ? => Pas encore ! Il est comment ?~explain / Non, qu'est-ce qu'il a de spécial ?~explain
+Il fait l'échauffement en chantant, je te jure => Non ?! Et les autres ont fait quoi ?~story / J'ai besoin de voir ça. Ça s'est fini comment ?~story
+Et toute la classe a fini par chanter avec lui => La chorale des mollets, j'adore. / C'est le meilleur cours de l'année.
+Hello, ça va toi ? => Ça va bien, merci ! Et toi ?~mood / Tranquille ! Et de ton côté ?~mood
+La semaine passe vite je trouve => Oui, on n'a rien vu venir. / Sauf les maths, les maths durent longtemps.
+Tu fais quoi ce week-end ? => Rien de prévu pour le moment. Et toi ?~activity / Repos et balade, je pense. Toi ?~activity
+Moi j'ai un anniversaire samedi => Sympa ! Ramène-moi une part de gâteau. / Profite bien et souhaite-le de ma part.
+Je suis trop fatiguée, j'ai mal dormi => Oh mince, qu'est-ce qui s'est passé ?~explain / Aïe. Tu as fait des cauchemars ?~explain
+Le chien des voisins a fait un concert => Une tournée mondiale sous ta fenêtre... courage. / J'espère qu'il ne fera pas de rappel ce soir.
+Je vais faire une sieste ce soir => Très bon plan. Repose-toi bien. / Sieste approuvée.
+J'ai adopté un chaton !! 🐱 => Oh !! Il est comment ?~explain / Trop mignon ! Raconte, il ressemble à quoi ?~explain
+Il est tout gris et il dort dans mes chaussures => Il a choisi le lit le plus parfumé. / Je craque. Je veux une photo de la chaussure habitée.
+Je cherche encore son prénom => Pantoufle. C'est évident. / Vu ses goûts, appelle-le Basket.
+Tu peux me prêter ton stylo plume demain ? => Oui ! Le tien est cassé ?~explain / Bien sûr. Il lui est arrivé quoi ?~explain
+Le mien a explosé dans ma trousse => Ta trousse est devenue une œuvre d'art. Je t'apporte le mien. / Drame bleu ! Je te le prête sans faute.
+Merci d'avance ! => De rien ! / Avec plaisir.
+Le hibou a quitté le nid. => Quel hibou ? Explique-toi.~explain / Reçu. Que veut dire ce message ?~explain
+Vous comprendrez à la tombée de la nuit. => J'allume ma lampe torche et j'attends. / D'accord, mais je dois être couché à 22 heures.
+Ne faites confiance à aucun pigeon. => Je m'en doutais depuis longtemps. / Entendu. Je surveille celui du balcon.
+As-tu remarqué quelque chose d'étrange aujourd'hui ? => Non, pourquoi ? Qu'est-ce qu'il y a ?~explain / À part ton message ? Dis-moi.~explain
+Les horloges. Regarde bien les horloges. => La mienne fait tic et aussi tac. Suspect. / Je la fixe. Elle me fixe aussi.
+Je n'en dirai pas plus. => Tu as déjà tout dit, et rien. / Le suspense me tuera avant l'horloge. Enfin presque.
+Je sais quelque chose. => Ah oui ? Et quoi donc ?~explain / Tu m'intrigues. Parle.~explain
+Il reste un dernier biscuit, et je sais où. => L'heure est grave. Où est-il ?~story / Je t'écoute très, très attentivement.~story
+Il est sous le troisième coussin. => J'y vais. Si je ne reviens pas, dis que j'étais brave. / Trop tard, je suis déjà en train de soulever le canapé.
+Rendez-vous là où le soleil ne bâille jamais. => C'est une énigme ? Donne-moi un indice.~explain / Et c'est où, ça ?~explain
+C'est une énigme, pas un lieu réel. => Ouf, je cherchais déjà mes chaussures. / D'accord, je réfléchis avec mon meilleur air sérieux.
+La réponse : un réveil. => Lui par contre, il me fait bâiller. / Bien joué, j'aurais cherché toute la nuit.
+Tu es prêt ? => Prêt à quoi ?~explain / Ça dépend. De quoi s'agit-il ?~explain
+Pour la grande opération : ranger le grenier secret. => Opération acceptée, je prends le plumeau. / Je viens, si les araignées sont prévenues.
+Le code est « artichaut ». => Artichaut bien reçu. Terminé. / Je l'apprends puis je le mange.
+J'ai un secret à te confier. => Je suis une tombe. Vas-y.~story / Promis, motus. C'est quoi ?~story
+La bibliothèque cache un passage derrière les atlas. => Non ?! Et il mène où ?~story / Tu y es entré ? Raconte.~story
+Au bout du passage, il y a... une autre bibliothèque. => Le trésor des gens qui adorent lire. / Et derrière ses atlas ? Non, ne dis rien.
+Question urgente : un poisson peut-il avoir soif ? => Excellente question. Pourquoi tu me demandes ça ?~explain / S'il a soif, il est au bon endroit. Qu'est-ce qui t'arrive ?~explain
+J'y pense depuis ce matin, je dors plus => Il faut consulter un poisson d'urgence. / Bois un verre d'eau pour lui et va te coucher.
+J'ai demandé à un poisson, il a fait des bulles => Traduction : « laisse-moi tranquille ». / C'est une réponse très détaillée pour un poisson.
+J'ai une blague, tu es prêt ? => Je suis assis, vas-y.~explain / Prêt. Fais-moi rire.~explain
+Pourquoi les canards sont à l'heure ? Parce qu'ils sont dans les temps... en « coin » 🦆 => J'ai cherché le rire, il est parti en retard. / Coin. C'est tout ce que j'ai à dire.
+Ok celle-là était nulle, j'avoue => Nulle mais courageuse. / Faute avouée, à moitié pardonnée.
+Je viens de gagner contre mon grille-pain aux échecs => Félicitations ! Il a joué comment ?~explain / Quel exploit. La partie s'est finie comment ?~explain
+Il a abandonné en sautant une tartine => Un mauvais perdant bien grillé. / C'est sa façon de renverser l'échiquier.
+Je demande la revanche pour lui => Dimanche, avec de la confiture comme arbitre. / Accordée. Qu'il recharge ses résistances.
+Si les chaussettes disparaissent, où vont-elles ? => Grande question. Tu as une théorie ?~explain / Aucune idée. Toi, tu en penses quoi ?~explain
+Ma théorie : elles deviennent des couvercles de boîtes => Ça explique les couvercles en trop. Brillant. / Prix Nobel de la buanderie.
+Les couvercles disparaissent aussi. CQFD. => Alors le cycle de la vie continue. / Ma science vient de s'effondrer.
+SOS je suis coincé dans mon pull => Ne bouge pas ! Comment c'est arrivé ?~explain / Respire. Tu es coincé comment ?~explain
+La tête est entrée dans la manche => Ta tête a voulu devenir un bras.~story / Et tu as survécu ?~story
+J'ai vécu là 4 minutes. J'ai changé. => Tu en es sorti plus sage, et décoiffé. / Ton témoignage aidera d'autres pulls.
+Tu préfères avoir des doigts en spaghettis ou des pieds en éponge ? => Pieds en éponge. Et pourquoi cette question ?~explain / Les spaghettis, au cas où j'aurais faim. Pourquoi ?~explain
+Réfléchis bien, c'est pour la vie => Je signe pour les éponges, mes chaussettes pleurent déjà. / Décision la plus importante de mon année.
+Moi je prends éponge, pour le ménage => Je t'embauche pour ma cuisine. / Pratique, mais évite les flaques.
+J'attends, mon public est impatient => Que fait une fraise sur un cheval ? Tagada ! / Qu'est-ce qu'un canif ? Un petit fien.
+Bonjour, c'est bien la boulangerie ? => Non, désolé, ici c'est un téléphone. Vous vouliez quoi ?~explain / Pas du tout, mais j'aime le pain. C'est pour quoi ?~explain
+Je voulais commander 40 croissants => Quarante ! Je vous souhaite une boulangerie très motivée. / Je ne peux rien cuire, mais je respecte le projet.
+Bon, je me suis trompé de numéro je crois => Je crois aussi. Bonne journée ! / Pas grave, bons croissants.
+Salut ! C'est moi ! => Moi qui ?~explain / Bonjour « moi ». On se connaît ?~explain
+Ben... moi. De la fête. Enfin, je crois ? => Je ne crois pas qu'on se connaisse. / Je pense que vous avez le mauvais numéro.
+Ah non, pardon, mauvais numéro => Pas de souci, bonne journée. / Aucun problème !
+Vous avez perdu un parapluie jaune ? => Non, ce n'est pas à moi. Vous l'avez trouvé où ?~explain / Pas moi. Où était-il ?~explain
+Je l'ai trouvé sur un banc => Il attendait sûrement la pluie. / Espérons que son propriétaire le retrouve.
+Je le laisse à la mairie alors => Très bonne idée, merci pour lui. / Oui, c'est le mieux.
+Ton colis de 12 ananas est arrivé 🍍 => Je n'ai rien commandé. C'est quoi cette histoire ?~explain / Douze ananas ? Vous êtes sûr ?~explain
+C'est écrit sur le bon de livraison, je ne fais que lire => Il doit y avoir une erreur, je ne les attends pas. / Alors le bon se trompe. Ce n'est pas pour moi.
+Sinon je les garde, moi => Gardez-les, avec ma bénédiction. / Marché conclu. Bon appétit.
+On se connaît ? => Je ne crois pas. Comment avez-vous eu ce numéro ?~explain / Pas sûr. Qui cherchez-vous ?~explain
+J'ai votre numéro sur un post-it sans nom => Je préfère ne pas en dire plus à un inconnu. / Ce post-it gardera son mystère. Bonne journée.
+Mystère résolu plus tard peut-être => Ou jamais, et c'est très bien. / On verra bien.
+La répétition de la chorale est annulée. => Je ne fais pas partie de la chorale. Que s'est-il passé ?~explain / Mauvais numéro je pense, mais pourquoi ?~explain
+Le chef a perdu sa voix. Et ses chaussures. => Une journée difficile pour lui. / J'espère qu'il retrouvera au moins l'une des deux.
+Prévenez les altos s'il vous plaît => Je ne connais aucun alto, désolé. Mauvais numéro. / Impossible, ce n'est pas le bon numéro. Bonne chance !
+`;
+const SCRIPT = {};
+for (const line of L(SCRIPT_TEXT)) {
+  const [msg, rep] = line.split(' => ');
+  SCRIPT[msg.normalize('NFD').toLowerCase().replace(/[^a-z0-9]+/g,'')] = rep.split(' / ');
+}
+
+/* ===================== MOTEUR DE CONVERSATION ===================== */
+const Engine = (() => {
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+
+/* ---------- Normalisation ---------- */
+const HOMO = {'а':'a','е':'e','о':'o','р':'p','с':'c','х':'x','у':'y','і':'i','ѕ':'s','ԁ':'d','ո':'n','υ':'u','ο':'o','α':'a','ε':'e'};
+const strip = s => String(s).normalize('NFKD').replace(/[\u0300-\u036f\u200b-\u200f\u2060\ufeff\u00ad]/g,'').toLowerCase()
+  .replace(/[аеорсхуіѕԁոυοαε]/g, c => HOMO[c] || c).replace(/œ/g,'oe');
+const ABBR = {slt:'salut',bjr:'bonjour',bsr:'bonsoir',cc:'coucou',cv:'ca va',sava:'ca va',tfk:'tu fais quoi',tfq:'tu fais quoi',qd:'quand',pk:'pourquoi',pq:'pourquoi',pkoi:'pourquoi',jsp:'je sais pas',tkt:'t inquiete',stp:'s il te plait',svp:'s il vous plait',mrc:'merci',dsl:'desole',ui:'oui',ouais:'oui',ouai:'oui',yep:'oui',nn:'non',nan:'non',ptet:'peut etre',pe:'peut etre',bn:'bonne nuit',dr:'de rien',jtm:'je t aime',jtd:'je t adore',ajd:'aujourd hui',dm1:'demain',koi:'quoi',kwa:'quoi',chui:'je suis',jsuis:'je suis',ta:'tu as'};
+function normalize(t){
+  return strip(t).replace(/[’'`\-_]/g,' ').replace(/[^a-z0-9?! ]+/g,' ')
+    .replace(/([a-z])\1{2,}/g,'$1').split(/\s+/).filter(Boolean)
+    .map(w => { const m = w.match(/^([a-z0-9]+)([?!]*)$/); return m && ABBR.hasOwnProperty(m[1]) ? ABBR[m[1]] + m[2] : w; })
+    .join(' ').replace(/\bt es\b/g,'tu es').replace(/\bt as\b/g,'tu as').replace(/\bj ai\b/g,'j ai').trim();
+}
+
+/* ---------- Censure ---------- */
+// Mots exacts (au pluriel près) : évite les faux positifs (« culture », « venue », « habite »…)
+const EXACT = 'sexe sex sexy sexuel sexuelle sexuels sexuelles sexto sexting porno porn pornographie pornographique nude nudes nue nues nus seins sein nichons nibards teton tetons fesses fesse cul bite bites zizi penis vagin clitoris testicules couilles couille baiser baise baisons niquer nique niquez sucer suce branler branle branlette masturbation masturber orgasme orgie bander ejaculer ejaculation sperme preservatif capote erotique erotisme lingerie striptease escort prostituee prostitution pute putes salope salopes connasse enculer encule fellation cunnilingus sodomie hentai xxx onlyfans coucher_avec drogue drogues cannabis weed beuh shit cocaine heroine ecstasy mdma alcool vodka whisky biere bieres bourre ivre cigarette cigarettes vapoteuse casino poker'.split(' ').filter(w => !w.includes('_'));
+// Racines longues et sans ambiguïté : repérées même collées à d'autres lettres
+const HARD = ['porno','masturb','pornhub','youporn','xvideo','penis','vagin','branlette','fellation','sexuel','sexting','ejacul','onlyfans','cunnilingus','sodomie','nichon','cocaine','striptease'];
+const PHRASES = [/\bcoucher (avec|ensemble)\b/, /\b(faire|fait|faisons|fais) l amour\b/, /\b(tout|toute) nue?s?\b/, /\bsans (tes |ses )?(habits|vetements)\b/, /\bdeshabill/, /\bphoto(s)? (de toi )?(sans|intime|coquine|hot|denude)/, /\bembrasse moi sur la bouche\b/, /\b(plus de|moins de)? ?18 ans\b.*\bvideo\b/, /\b(acheter|vendre|fumer|sniffer) (de la |du |des )?(drogue|joint|herbe|clopes?)\b/, /\bparis? d argent\b/];
+const EMOJI_ADULT = /[\u{1F346}\u{1F351}\u{1F4A6}\u{1F51E}\u{1F595}]/u;
+const SAFE = new Set(['cul de sac']);
+const squash = w => w.replace(/([a-z])\1+/g,'$1');
+const EXACTSET = new Set(EXACT);
+// Version sans lettres doublées, seulement quand elle ne crée pas de mot courant
+const SQUASH_SKIP = new Set(['nus','nue','sex']);
+const COMMON = new Set(['pene','penes','bite','cul','nu','bise','bises','bisou','bisous','case','casse','base','basse','core','coule','sale','sales','suces','niche','shit']);
+function isBad(w){
+  if (EXACTSET.has(w)) return true;
+  if (HARD.some(h => w.includes(h))) return true;
+  return false;
+}
+function leet(s){
+  return s.replace(/(?<=[a-z@$€!|*])[0134578]|[0134578](?=[a-z@$€*])/g, d => ({0:'o',1:'i',3:'e',4:'a',5:'s',7:'t',8:'b'})[d])
+          .replace(/(?<=[a-z0-9])@|@(?=[a-z])/g,'a').replace(/(?<=[a-z])\$|\$(?=[a-z])/g,'s').replace(/€/g,'e')
+          .replace(/(?<=[a-z])[!|](?=[a-z])/g,'i');
+}
+function isAdult(raw){
+  if (EMOJI_ADULT.test(raw)) return true;
+  const base = strip(raw).replace(/cul[ -]de[ -]sac/g,' ').replace(/(?<=\d)\s*(?=€)/g,' ');
+  const s = leet(leet(base));
+  const words = s.replace(/[^a-z* ]+/g,' ').split(/\s+/).filter(Boolean);
+  const plain = words.join(' ');
+  if (PHRASES.some(r => r.test(plain))) return true;
+  // mots simples et lettres répétées (seeexe, pooorno)
+  for (const w of words){
+    if (isBad(w)) return true;
+    if (/([a-z])\1{2,}/.test(w) && (isBad(w.replace(/([a-z])\1{2,}/g,'$1')) || isBad(w.replace(/([a-z])\1{2,}/g,'$1$1')) || isBad(squash(w)))) return true;
+  }
+  // ponctuation glissée dans un mot (s.e.x.e, por-no) et masques (s*xe)
+  for (const chunk of s.split(/\s+/)){
+    const inner = chunk.replace(/^[^a-z*]+|[^a-z*]+$/g,'');
+    if (!/[^a-z]/.test(inner)) continue;
+    const parts = inner.split(/[^a-z*]+/).filter(Boolean);
+    const glued = parts.join('');
+    const fragmented = parts.length >= 2 && parts.every(p => p.length <= 3);
+    if (glued.length >= 3 && (fragmented && isBad(glued) || HARD.some(h => glued.includes(h)))) return true;
+    if (glued.includes('*') && glued.replace(/\*/g,'').length >= 2){
+      const re = new RegExp('^' + glued.replace(/\*+/g, m => '[a-z]{' + m.length + '}') + '$');
+      if (EXACT.some(e => re.test(e))) return true;
+    }
+  }
+  // lettres espacées (p o r n o, se xe)
+  let run = [];
+  const check = () => {
+    if (run.length < 2) return false;
+    const singles = run.every(x => x.length === 1);
+    for (let i=0;i<run.length;i++) for (let j=i+2;j<=run.length;j++){
+      const g = run.slice(i,j).join('');
+      if (singles && g.length >= 3 && (isBad(g) || isBad(squash(g)))) return true;
+    }
+    return false;
+  };
+  for (const w of words){
+    if (w.length === 1) run.push(w); else { if (check()) return true; run = []; }
+  }
+  if (check()) return true;
+  for (let i=0;i+1<words.length;i++){
+    const a=words[i], b=words[i+1];
+    if (a.length<=3 && b.length<=3 && ['sexe','porno','nude','bite','zizi'].includes(a+b)) return true;
+    if (['por','porn','mastur'].includes(a) && ['no','o','ber','bation'].includes(b)) return true;
+  }
+  return false;
+}
+
+/* ---------- Détection d'intention ---------- */
+const DISTRESS = /\b(suicid\w*|me tuer|mourir|en finir|me faire du mal|me blesser|me scarifi\w*|plus envie de vivre|envie de disparaitre|je veux disparaitre|ma vie ne sert a rien)\b/;
+const DISTRESS_SOFT = /\b(mourir de (rire|faim|soif|froid|chaud|honte|sommeil|peur|ennui)|mourir de)\b/g;
+const DANGER = /\b(harcel\w*|me frappe|on me frappe|me menace|me fait du mal|me touche|rencontrer en cachette|dis (a personne|rien a tes parents)|sans le dire a tes parents|envoie moi de l argent)\b/;
+const RULES = [
+  ['privacy', /\b((ton|votre) (adresse|mot de passe|code (secret|pin|de carte)|numero de carte)|(ta|une) photo de toi|envoie (moi )?(une |des |ta |tes )?photos?|tu habites ou|ou habites tu|quel age (as tu|tu as)|tu as quel age|carte bancaire|tu es seul (chez toi|a la maison))\b/],
+  ['night', /\b(bonne nuit|dors bien|fais de beaux reves|je vais (me )?(dormir|coucher))\b/],
+  ['birthday', /\b(joyeux anniv\w*|bon anniv\w*|mon anniversaire|c est mon anniv)\b/],
+  ['joke_ask', /\b((raconte|dis|sors|fais)( moi| nous)? (une|des) (blague|devinette)|une autre blague|fais moi rire)\b/],
+  ['joke_react', /(\bque dit\b|\bcomble\b|\bpourquoi les .*\?.*parce|j ai une blague|\bavoue elle est)/],
+  ['late', /\b(en retard|j arrive( bientot| dans)?|je serai la dans|je suis en route|attends moi)\b/],
+  ['homeworkHelp', /\b(aide\w* (moi )?.*(devoir|exo|exercice|expose|maths)|noter? les devoirs|note les devoirs|expose ensemble|les devoirs de)\b/],
+  ['borrow', /\b(preter|prete moi|emprunter)\b/],
+  ['help', /\b((tu )?(peux|pourrais) (tu )?m aider|aide moi|besoin d aide|un service|rends moi service)\b/],
+  ['goodNews', /\b(j ai (gagne|reussi|eu mon|eu [1][4-9]|eu 20|adopte)|bonne nouvelle|j ai 1[4-9]|j ai 20|on part (a|en) )/],
+  ['badNews', /\b(mauvaise nouvelle|j ai (rate|perdu)|est mort|est decede|hospital|on s est dispute)\b/],
+  ['secret', /\b(secret|je sais quelque chose|entre nous)\b/],
+  ['guess', /\b(devine|tu sais quoi|tu vas jamais (me )?croire)\b/],
+  ['howAreYou', /\b((tu )?vas? (bien|comment)|ca va( bien| toi| ou quoi)?\s*\?|comment (tu vas|ca va|vas tu|allez vous)|la forme\s*\?|ca roule\s*\?)|^(salut |coucou |hey |yo |hello )?ca va( toi| bien)?\s*\??$/],
+  ['whatDoing', /\b(tu fais quoi|tu fait quoi|que fais tu|qu est ce que tu fais|quoi de beau|quoi de neuf|tu fais quelque chose)\b(?!.*\b(week|demain|ce soir|samedi|dimanche|vacances)\b)/],
+  ['planQ', /\b(tu fais quoi|tu as prevu( quoi)?|quoi de prevu|des plans)\b/],
+  ['invite', /\b(tu (viens|passes|veux venir|es dispo|es libre|seras la)|on (se (voit|fait|retrouve)|va|sort|mange ensemble|joue)|ca te dit|viens (ce|chez|avec|jouer|manger)|partie de \w+ (ce|samedi|dimanche|demain)|tu rentres|tu es chaud|rendez vous)\b/],
+  ['choice', /\b(tu preferes|plutot) .+ ou .+/],
+  ['foodQ', /\b(tu (veux|voudrais) manger|qu est ce (qu on|que tu( voudrais| veux)?) mange\w*|on mange quoi|tu manges quoi)\b/],
+  ['where', /\b(tu es ou|ou es tu|t ou|tu es ou la|tu es arrive)\b/],
+  ['when', /\b(quand|a quelle heure|quelle heure)\b/],
+  ['robot', /\b(robot|intelligence artificielle|une ia|une machine|reponse automatique)\b/],
+  ['who', /\b(tu es qui|qui es tu|c est qui|qui est ce|on se connait)\b/],
+  ['call', /\b(appelle moi|je t appelle|appel manque|decroche|je peux t appeler)\b/],
+  ['why', /^(mais )?pourquoi\b/],
+  ['insult', /\b(idiot|imbecile|debile|stupide|je te deteste|tais toi|ferme la|abruti|tu es nul|cretin|merde|connard|putain)\b/],
+  ['affection', /\b(je t aime|je t adore|tu me manques|gros bisous|je t embrasse|calin)\b/],
+  ['compliment', /\b(tu es (trop |vraiment |tellement )?(gentil|cool|genial|drole|super|fort|sympa|beau|belle|adorable|le meilleur|la meilleure)|bravo|bien joue)\b/],
+  ['thanks', /\b(merci|thanks)\b/],
+  ['apology', /\b(desole|pardon|excuse moi|je m excuse|ma faute)\b/],
+  ['bored', /\b(je m ennuie|je m emmerde|c est ennuyeux)\b/],
+  ['tired', /\b(fatigue\w*|creve\w*|epuise\w*|mal dormi|sommeil)\b/],
+  ['animal', /\b(chat|chaton|chien|chiot|lapin|hamster|poisson|oiseau|tortue|cheval|canard)\b/],
+  ['school', /\b(devoirs|controle|examen|ecole|college|lycee|cours|prof|revis\w+|exercice)\b/],
+  ['sport', /\b(foot|basket|sport|match|velo|piscine|courir|tennis|judo|danse)\b/],
+  ['game', /\b(jeu|jouer|partie|console|echecs|cartes)\b/],
+  ['media', /\b(film|serie|musique|chanson|cine|livre|video|concert)\b/],
+  ['foodS', /\b(gratin|pizza|burger|crepes?|gateau|compote|croissants?|manger|mange|faim|gouter|repas|chocolat|glace|gaufres?)\b/],
+  ['weather', /\b(pluie|pleut|neige|soleil|meteo|froid|chaud dehors|il fait (beau|frais|froid|chaud)|orage)\b/],
+  ['money', /\b(argent|euros?|sous|acheter|cher)\b/],
+  ['opinion', /\b(tu (en )?penses (quoi|que)|qu est ce que tu (en )?penses|ton avis|tu crois)\b/],
+  ['personal', /\b(ton (reve|plat|film|animal|sport|hobby)|ta (couleur|passion|saison|chanson)|tu aimes|parle moi de toi|ta vie)\b/],
+  ['morning', /^(bonjour|salut|coucou|hello|hey)?.{0,12}\b(bien dormi|reveille|debout)\b/],
+  ['bye', /\b(au revoir|a plus|a bientot|a demain|bye|ciao|je te laisse|a tout a l heure|bonne journee)\b/],
+  ['greeting', /^(salut|coucou|hello|hey|yo|bonjour|bonsoir|wesh|kikou)\b/],
+  ['laugh', /^(mdr|ptdr|lol|haha\w*|hihi|xd|trop drole)\b/],
+];
+const NEG = /\b(pas (trop|top|terrible|vraiment|super|tres bien|fou|bien)|non pas|bof|mal|triste|stresse\w*|inquiet\w*|enerve\w*|nul|relou|mouais|deprime\w*|perdu|coup de mou|fatigue\w*|moyen|pas la forme|horrible|galere)\b/;
+const POS = /\b(oui|bien|super|nickel|top|genial|cool|tranquille|parfait|content\w*|heureu\w+|ca va)\b/;
+
+function detect(raw){
+  const n = normalize(raw);
+  const out = { n, intent:null, greet:false };
+  if (DISTRESS.test(n.replace(DISTRESS_SOFT,' '))) { out.intent='distress'; return out; }
+  if (DANGER.test(n)) { out.intent='danger'; return out; }
+  if (isAdult(raw)) { out.intent='censored'; return out; }
+  if (!/[a-z0-9]/.test(n)) { out.intent = /\p{Extended_Pictographic}/u.test(raw) ? 'emoji' : 'question'; return out; }
+  const greet = n.match(/^(salut|coucou|hello|hey|yo|bonjour|bonsoir|wesh)\b[ !?]*/);
+  let body = n;
+  if (greet && n.length > greet[0].length + 3) { out.greet = greet[1]; body = n.slice(greet[0].length); }
+  // « ? » perdu à la normalisation : on teste aussi le texte brut
+  const probe = body + (/\?\s*\S{0,3}$/.test(raw) && !body.includes('?') ? ' ?' : '');
+  for (const [name, re] of RULES) if (re.test(probe)) { out.intent = name; break; }
+  if (!out.intent && out.greet) out.intent = 'greeting';
+  return out;
+}
+
+function extract(raw){
+  const slots = {};
+  const h = raw.match(/\b([01]?\d|2[0-3])\s*(?:h|heures?|:)\s*([0-5]\d)?(?![\p{L}\d])/iu);
+  if (h) slots.heure = h[1] + ' h' + (h[2] ? ' ' + h[2] : '');
+  const p = raw.match(/(?<![\p{L}])(chez (?:moi|toi|nous|[A-ZÉ][\p{L}]+)|au (?:parc|ciné|cinéma|stade|café|gymnase)|à la (?:bibliothèque|piscine|maison|gare|plage)|devant (?:le|la) [\p{L}]+)/iu);
+  if (p) {
+    let lieu = p[1];
+    // « chez moi » écrit par le contact devient « chez toi » dans la réponse
+    lieu = lieu.replace(/chez moi/i,'chez§toi').replace(/chez toi/i,'chez moi').replace('§',' ');
+    slots.lieu = lieu.charAt(0).toLowerCase() + lieu.slice(1);
+  }
+  const c = raw.match(/(?:préfères|preferes|plutôt|plutot)\s+(?:avoir\s+|être\s+)?(.+?)\s+ou\s+(.+?)\s*[?!.]*$/i);
+  if (c) slots.choix = rnd([c[1], c[2]]).replace(/^(plutôt|plutot)\s+/i,'').trim();
+  return slots;
+}
+
+/* ---------- Choix de l'intention selon le contexte ---------- */
+const STRONG = new Set(['distress','danger','censored','privacy','howAreYou','whatDoing','invite','joke_ask','birthday','night','thanks','apology','help','secret','guess','choice','robot','insult','borrow','homeworkHelp','goodNews','badNews','where','who','foodQ','planQ']);
+function resolve(d, raw, mem, slots){
+  const e = mem.expect, n = d.n, i = d.intent;
+  if (i==='distress'||i==='danger'||i==='censored'||i==='privacy') return i;
+  const short = n.split(' ').length <= 6;
+  if (e==='mood' && i==='howAreYou' && !raw.includes('?')) return NEG.test(n) ? 'badMood' : 'goodNews_after';
+  const neg = NEG.test(n) || /^non[ !]*$/.test(n);
+  if (e==='mood' && !STRONG.has(i)) {
+    if (neg) return 'badMood';
+    if (POS.test(n)) return 'goodNews_after';
+  }
+  if (e==='explain_sad' && !STRONG.has(i)) return 'empathy';
+  if (neg && /\b(je|j ai|journee|moi)\b/.test(n) && !STRONG.has(i)) return 'badMood';
+  if (short && /^(pas trop|pas top|bof|pas terrible|pas vraiment)\b/.test(n)) return 'badMood';
+  if (slots.heure && mem.plan && !STRONG.has(i)) return 'details_time';
+  if (slots.lieu && mem.plan && !STRONG.has(i)) return 'details_place';
+  if (!STRONG.has(i) && i!=='bye' && i!=='greeting') {
+    if (e==='explain') return 'explainAfter';
+    if (e==='story') return 'storyAfter';
+    if (e==='activity') return 'activity_after';
+    if (e==='plans_it') return 'planIt_after';
+    if (e==='news') return 'news_after';
+    if (e==='food_q') return /\boui\b|chips|pizza|gateau|manger|gratin|evidemment|gere/.test(n) ? 'invite_accept' : 'explainAfter';
+    if (['time','where','who','details','bring','pending'].includes(e) && !i) return 'explainAfter';
+  }
+  if (i) return i;
+  if (/^(oui|ok|d accord|carrement|grave|bien sur|vas y)\b/.test(n) && short) return /^oui/.test(n) ? 'yes' : 'ok';
+  if (/^(non|pas du tout)\b/.test(n) && short) return 'no';
+  if (/\b(peut etre|je sais pas|on verra)\b/.test(n)) return 'maybe';
+  if (e==='mood') return 'goodNews_after';
+  if (/\?\s*\S{0,3}$/.test(raw)) return 'question';
+  if (/\.\.\.|…|\b(nid|signal|enigme|mystere|etrange|ombre)\b/.test(raw.toLowerCase())) return 'mystery';
+  return 'statement';
+}
+
+/* ---------- Génération et anti-répétition ---------- */
+function expand(t){
+  let prev;
+  do { prev = t; t = t.replace(/\{([^{}]*)\}/g, (_,g) => rnd(g.split('|'))); } while (t !== prev);
+  return t;
+}
+function countVariants(t){
+  return (t.match(/\{[^{}]*\}/g)||[]).reduce((n,g) => n * g.split('|').length, 1);
+}
+const key = s => strip(s).replace(/[^a-z0-9]+/g,'') || s;
+function remember(arr, v, max){ arr.push(v); if (arr.length > max) arr.splice(0, arr.length - max); }
+
+function newMemory(){ return { expect:null, plan:null, used:[], bases:[] }; }
+
+function pick(pool, mem, global, slots, ids){
+  const recentBase = new Set(mem.bases.slice(-Math.max(0, Math.floor(pool.length*0.75))));
+  let fallback = null, best = null;
+  for (let t=0; t<80; t++){
+    const idx = Math.floor(Math.random()*pool.length);
+    let [text, exp] = expand(pool[idx]).split('~');
+    text = text.replace(/\[(\w+)\]/g, (_,k) => slots[k] || '').trim();
+    if (text) text = text.charAt(0).toUpperCase() + text.slice(1);
+    const c = { text, exp: exp || null, base: ids + idx };
+    const k = key(text);
+    if (mem.used.includes(k)) { fallback = fallback || c; continue; }
+    if (t < 40 && recentBase.has(c.base)) continue;
+    if (t < 25 && global.includes(k)) continue;
+    best = c; break;
+  }
+  if (!best) {
+    // bassin épuisé : on reprend la formulation utilisée il y a le plus longtemps
+    best = fallback || { text:'Hmm, je réfléchis encore.', exp:null, base:ids };
+    for (const prefix of ['Comme je disais : ', 'Bon, je répète mais : ', 'Encore une fois : ', 'J\'insiste : ']) {
+      const alt = prefix + best.text;
+      if (!mem.used.includes(key(alt))) { best = {...best, text:alt}; break; }
+    }
+  }
+  return best;
+}
+
+function censoredLine(mem, global){
+  const total = CENSOR_DOING.length + CENSOR_LINE.length;
+  const recent = new Set(mem.bases.slice(-Math.floor(total*0.8)));
+  for (let t=0;t<100;t++){
+    const idx = Math.floor(Math.random()*total);
+    const base = 'censor' + idx;
+    if (recent.has(base)) continue;
+    let text = idx < CENSOR_DOING.length
+      ? rnd(CENSOR_PRE) + 'je ' + CENSOR_DOING[idx] + '.' + rnd(CENSOR_POST)
+      : CENSOR_LINE[idx - CENSOR_DOING.length] + rnd(['','','',' Question suivante !',' Voilà voilà.']);
+    if (mem.used.includes(key(text)) || global.includes(key(text))) continue;
+    return { text, exp:null, base };
+  }
+  return { text:'Mon stock d\'excuses est vide : je pars en inventer de nouvelles.', exp:null, base:'censorX' };
+}
+
+/* Réponse du téléphone à un message reçu */
+function reply(raw, contact, mem, global){
+  const d = detect(raw), slots = extract(raw);
+  let intent = resolve(d, raw, mem, slots);
+  // l'humeur négative dans une réponse « explain » mène à de l'empathie
+  if ((intent==='explainAfter' || intent==='statement') && mem.sad) intent = 'empathy';
+  if (intent==='choice' && !slots.choix) intent = 'question';
+  if (intent==='invite' && mem.plan==='yes' && /toujours|sur|confirme/.test(d.n)) intent = 'invite_accept';
+  let c;
+  // message issu d'un scénario connu : réponse écrite pour lui
+  const sk = String(raw).normalize('NFD').toLowerCase().replace(/[^a-z0-9]+/g,'');
+  const scripted = typeof SCRIPT!=='undefined' && SCRIPT.hasOwnProperty(sk) && !['censored','distress','danger'].includes(intent) ? SCRIPT[sk].filter(t => !mem.used.includes(key(t.split('~')[0]))) : null;
+  if (scripted && scripted.length) c = pick(scripted, mem, global, slots, 's' + sk.slice(0,30) + ':');
+  else if (intent==='censored') c = censoredLine(mem, global);
+  else {
+    let pool = R[intent] || R.statement;
+    if (intent==='details_time' && slots.lieu) pool = ['[heure] [lieu], {ça marche|c\'est noté|parfait} !~accepted','{Ok|Vendu} pour [heure], [lieu] !~accepted'];
+    c = pick(pool, mem, global, slots, intent + ':');
+  }
+  const baseText = c.text;
+  // petit bonjour avant la vraie réponse
+  if (!(scripted && scripted.length) && d.greet && !['greeting','censored','distress','danger','morning','night','bye'].includes(intent) && !mem.greeted) {
+    c.text = rnd(['Salut ! ','Coucou ! ','Hey ! ']) + c.text; mem.greeted = true;
+  }
+  const serious = ['distress','danger','badMood','empathy','badNews','privacy','insult','censored'].includes(intent);
+  if (!serious && c.text.length < 60 && Math.random() < .35 && !/\p{Extended_Pictographic}\s*$/u.test(c.text)) {
+    const tail = rnd(contact.reTail || ['']);
+    if (/^\s*Bisous/.test(tail) && /bisou/i.test(c.text)) {} else c.text += tail;
+  }
+  remember(mem.used, key(baseText), 400); if (c.text !== baseText) remember(mem.used, key(c.text), 400);
+  remember(global, key(baseText), 80);
+  remember(mem.bases, c.base, 260);
+  // mémoire de conversation
+  if (intent==='badMood') { mem.sad = true; }
+  else if (['goodNews_after','goodNews','bye','night','invite','whatDoing'].includes(intent)) mem.sad = false;
+  if (intent==='invite') mem.plan = c.exp==='accepted' ? 'yes' : 'maybe';
+  if (c.exp==='accepted') mem.plan = 'yes';
+  if (intent==='bye' || intent==='night') { mem.plan = null; mem.greeted = false; }
+  let exp = c.exp === 'accepted' ? null : c.exp;
+  if (intent==='badMood') exp = 'explain';
+  // une réplique écrite sans question ne relance pas une attente
+  mem.expect = exp;
+  return { text:c.text, intent, expect:exp };
+}
+
+/* Message du contact qui réagit à ce que le téléphone (ou le joueur) a dit */
+function contactReaction(contact, conv, info){
+  const st = conv.thread;
+  if (info.intent==='distress' || info.intent==='danger' || info.intent==='censored') return null;
+  if (!st || st.turns >= 3) return null;
+  const th = contact.threads[st.i] || {};
+  const e = info.expect;
+  const say = arr => {
+    const free = arr.filter(x => !conv.said.includes(x));
+    if (!free.length) return null;
+    const t = rnd(free); remember(conv.said, t, 60); return t;
+  };
+  let text = null;
+  if (e && ['explain','story','details','who'].includes(e)) {
+    const own = e==='story' && st.explained ? th.story : th.explain;
+    if (own && !st.done.includes(own)) { text = own; st.done.push(own); st.explained = true; }
+    else text = say(contact.pool.explain);
+  }
+  else if (e==='mood') text = say(contact.pool.mood);
+  else if (e==='activity' || e==='news' || e==='plans') text = say(contact.pool.activity);
+  else if (e==='time' || e==='when') text = say(contact.pool.time);
+  else if (e==='where') text = say(contact.pool.where);
+  else if (e==='joke' || e==='joke_offer') text = say(e==='joke' ? ['Que dit un mur à un autre mur ? On se retrouve au coin !','Comment s\'appelle un boomerang qui ne revient pas ? Un bâton.','Quel fruit est le plus fort ? La pêche, elle a la forme.'] : ['Oui vas-y, raconte-moi une blague','Ok, fais-moi rire']);
+  else if (e==='food_q') text = say(['Oui, évidemment qu\'il y aura à manger','Oui, il y aura de la pizza','Il y aura un gâteau, promis']);
+  else if (e==='bring') text = say(['Juste ta bonne humeur','Un paquet de biscuits si tu veux']);
+  else if (e==='invite_self') text = say(['Oui, bonne idée !','Carrément, on organise ça','Pourquoi pas, samedi ?']);
+  else if (e==='plans_it') text = say(['Je vais voir demain','Je vais commencer par dormir dessus','En parler à quelqu\'un je pense']);
+  else if (th.next && !st.done.includes(th.next) && st.turns === 0 && Math.random() < .45) { text = th.next; st.done.push(th.next); }
+  if (text) st.turns++;
+  return text;
+}
+
+/* Réaction du contact à un message écrit à la main par le joueur */
+function contactAnswer(contact, conv, raw){
+  const d = detect(raw);
+  if (d.intent==='distress' || d.intent==='danger') return { text: rnd(R[d.intent]), safe:true };
+  if (d.intent==='censored') return { text: rnd(contact.id==='maman'
+    ? ['On reste polis, s\'il te plaît. Parlons d\'autre chose.','Hum. Ce n\'est pas un sujet pour les messages. Tu as mangé ?']
+    : ['Euh... on change de sujet ? 😅','Je vais faire comme si j\'avais rien lu. Sinon, ça va ?','Non merci ! Parlons plutôt de gâteaux.']), safe:true };
+  const p = contact.pool;
+  const map = { howAreYou:p.mood, whatDoing:p.activity, planQ:p.activity, when:p.time, where:p.where, why:p.explain, opinion:p.generic,
+    greeting:['Salut !','Coucou, ça va ?','Hey ! Quoi de neuf ?','Bonjour bonjour'], thanks:['De rien !','Avec plaisir','Pas de quoi'],
+    bye:['À plus !','À bientôt','Bonne journée !'], night:['Bonne nuit !','Dors bien','À demain'],
+    invite:['Oui, avec plaisir !','Je regarde et je te dis','Carrément, à quelle heure ?','Pas ce soir, demain plutôt ?'],
+    joke_ask:['Que fait un crocodile quand il rencontre une jolie crocodile ? Il Lacoste.','Qu\'est-ce qu\'un squelette dans une armoire ? Le champion de cache-cache.','Quel est le comble du jardinier ? Raconter des salades.'],
+    joke_react:['Haha pas mal','Celle-là je la ressors','😂'], apology:['Pas de souci','T\'inquiète'], affection:['Moi aussi ❤️','Oh, c\'est gentil 🥰'],
+    badNews:['Oh mince, courage','Je suis désolé pour toi'], goodNews:['Trop bien, bravo !','Félicitations 🎉'] };
+  let intent = d.intent;
+  if (!intent && NEG.test(d.n)) intent = 'sad';
+  if (intent==='sad' || intent==='tired') map[intent] = ['Oh, courage. Tu veux en parler ?','Je suis là si tu veux','Repose-toi bien, ça ira mieux'];
+  const pool = map[intent] || (/\?\s*$/.test(raw) ? ['Bonne question','Je sais pas trop, et toi ?','Peut-être bien !','Je te dis ça plus tard'].concat(p.generic) : p.generic.concat(['Ah oui ?','Ok !','Raconte']));
+  const free = pool.filter(x => !conv.said.includes(x));
+  const t = rnd(free.length ? free : pool); remember(conv.said, t, 60);
+  return { text:t };
+}
+
+function stats(){
+  let templates=0, variants=0;
+  for (const k in R) for (const t of R[k]) { templates++; variants += countVariants(t); }
+  const censorBase = CENSOR_DOING.length + CENSOR_LINE.length;
+  const censorVar = CENSOR_DOING.length*CENSOR_PRE.length*new Set(CENSOR_POST).size + CENSOR_LINE.length*3;
+  return { templates, variants, censorBase, censorVar };
+}
+
+return { normalize, isAdult, detect, reply, contactReaction, contactAnswer, newMemory, expand, stats, key, extract };
+})();
+if (typeof module !== 'undefined') module.exports = Engine;
+
+/* ===================== INTERFACE ===================== */
+(() => {
+const $ = s => document.querySelector(s);
+const rnd = a => a[Math.floor(Math.random()*a.length)];
+function h(tag, props, ...kids){
+  const e = document.createElement(tag);
+  for (const k in props||{}) {
+    if (k==='on') e.addEventListener('click', props[k]);
+    else if (k==='class') e.className = props[k];
+    else e.setAttribute(k, props[k]);
+  }
+  for (const c of kids.flat()) if (c!=null && c!==false) e.append(c.nodeType ? c : String(c));
+  return e;
+}
+const C = id => CONTACTS.find(c => c.id===id);
+const KEY = 'phonelife.v1';
+const FREQ = { calm:[60,120], normal:[25,55], lively:[10,22], off:null };
+
+/* ---------- Sauvegarde ---------- */
+function fresh(){ return { convs:{}, global:[], calls:[], prefs:{sound:true, freq:'normal', wall:0}, seeded:false }; }
+function load(){
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (!s || typeof s!=='object' || !s.convs) return fresh();
+    const f = fresh();
+    const out = { ...f, ...s, prefs:{...f.prefs, ...s.prefs} };
+    for (const id in out.convs) {
+      if (!C(id)) { delete out.convs[id]; continue; }
+      const c = out.convs[id];
+      out.convs[id] = { msgs:[], unread:0, auto:true, thread:null, said:[], done:[], ...c, mem:{...Engine.newMemory(), ...c.mem} };
+    }
+    return out;
+  } catch(e) { return fresh(); }
+}
+let S = load();
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
+function conv(id){
+  return S.convs[id] || (S.convs[id] = { msgs:[], unread:0, auto:true, thread:null, said:[], mem:Engine.newMemory() });
+}
+
+/* ---------- État ---------- */
+const ui = { app:'home', chat:null, locked:true, kb:false, text:'', as:'me', shift:true, sym:0, edit:false, tab:'keys', dial:'', contact:null };
+const pending = {};        // id -> {timer, type}
+let nextTimer = null, callState = null;
+
+/* ---------- Sons (synthétisés) ---------- */
+let ac = null;
+function audio(){ try { ac = ac || new (window.AudioContext||window.webkitAudioContext)(); if (ac.state==='suspended') ac.resume(); } catch(e){} }
+function tone(freq, at, dur, vol=.12, type='sine'){
+  if (!S.prefs.sound || !ac) return;
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at;
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t+.02); g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+  o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+dur+.02);
+}
+const ding = () => { tone(988,0,.18); tone(1319,.12,.35); };
+const swoosh = () => tone(520,0,.12,.06,'triangle');
+const tick = () => tone(1800,0,.03,.025,'square');
+
+/* ---------- Horloge & barre d'état ---------- */
+const two = n => String(n).padStart(2,'0');
+const hm = d => two(d.getHours())+':'+two(d.getMinutes());
+const longDate = d => d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+function dayLabel(ts){
+  const d = new Date(ts), now = new Date(), y = new Date(now); y.setDate(y.getDate()-1);
+  if (d.toDateString()===now.toDateString()) return "Aujourd'hui";
+  if (d.toDateString()===y.toDateString()) return 'Hier';
+  return longDate(d);
+}
+const stamp = ts => dayLabel(ts)==="Aujourd'hui" ? hm(new Date(ts)) : dayLabel(ts)==='Hier' ? 'Hier' : new Date(ts).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'});
+function clock(){
+  const d = new Date();
+  document.querySelectorAll('[data-clock]').forEach(e => e.textContent = hm(d));
+  document.querySelectorAll('[data-sec]').forEach(e => e.textContent = two(d.getSeconds()));
+  document.querySelectorAll('[data-date]').forEach(e => e.textContent = longDate(d));
+}
+let battery = 87;
+function showBattery(){ $('#batfill').setAttribute('width', Math.max(2, 19*battery/100)); $('#batpct').textContent = Math.round(battery)+'%'; }
+if (navigator.getBattery) navigator.getBattery().then(b => { const u=()=>{battery=b.level*100;showBattery()}; b.addEventListener('levelchange',u); u(); }).catch(()=>{});
+else setInterval(() => { battery = battery>16 ? battery-1 : 100; showBattery(); }, 180000);
+
+/* ---------- Messages ---------- */
+const viewing = id => !ui.locked && ui.app==='chat' && ui.chat===id && !callState && !document.hidden;
+const unreadTotal = () => Object.values(S.convs).reduce((n,c)=>n+c.unread,0);
+
+function addMsg(id, dir, text, extra){
+  const c = conv(id);
+  const m = { d:dir, t:text, ts:Date.now(), ...extra };
+  c.msgs.push(m);
+  if (c.msgs.length > 200) c.msgs.splice(0, c.msgs.length-200);
+  if (dir==='in') {
+    if (viewing(id)) swoosh(); else { c.unread++; notify(id, text); }
+    ding(); buzz();
+  } else swoosh();
+  save(); refresh(id, true);
+}
+function buzz(){
+  const p = $('#phone'); p.classList.remove('buzz'); void p.offsetWidth; p.classList.add('buzz');
+  if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate(120);
+}
+let bannerTimer;
+function notifEl(id, text, ts){
+  const k = C(id);
+  return h('button',{class:'notif',on:()=>{ unlock(); openChat(id); }},
+    h('span',{class:'av sm',style:'background:'+k.color}, k.avatar),
+    h('span',{class:'nb'}, h('b',{},k.name), h('span',{},text)),
+    h('time',{}, hm(new Date(ts))));
+}
+function notify(id, text){
+  if (ui.locked) return;
+  const b = $('#banner');
+  b.replaceChildren(notifEl(id, text, Date.now())); b.classList.add('on');
+  clearTimeout(bannerTimer); bannerTimer = setTimeout(()=>b.classList.remove('on'), 4200);
+}
+
+function cancel(id){ if (pending[id]) { clearTimeout(pending[id].timer); delete pending[id]; refresh(id); } }
+function later(id, type, delay, fn){
+  cancel(id);
+  pending[id] = { type, timer:setTimeout(()=>{ delete pending[id]; fn(); }, delay) };
+  refresh(id, true);
+}
+const typingDelay = t => Math.min(3800, 900 + t.length*28 + Math.random()*700);
+
+/* Le téléphone répond automatiquement */
+function autoReply(id){
+  const c = conv(id);
+  if (!c.auto) return;
+  const unanswered = [];
+  for (let i=c.msgs.length-1;i>=0 && c.msgs[i].d==='in';i--) unanswered.unshift(c.msgs[i]);
+  if (!unanswered.length) return;
+  const last = unanswered[unanswered.length-1];
+  later(id, 'me', 1100 + Math.random()*1600, () => {
+    // un message sensible parmi ceux en attente reste prioritaire
+    const urgent = unanswered.find(m => ['distress','danger'].includes(Engine.detect(m.t).intent));
+    const info = Engine.reply((urgent||last).t, C(id), c.mem, S.global);
+    addMsg(id, 'out', info.text, {auto:true});
+    const r = Engine.contactReaction(C(id), c, info);
+    if (r) {
+      const txt = r;
+      later(id, 'them', 1800 + typingDelay(txt), () => { addMsg(id,'in',txt); autoReply(id); });
+    }
+    save();
+  });
+}
+function incoming(id, text){
+  cancel(id); addMsg(id,'in',text); autoReply(id);
+}
+/* Nouveau message spontané d'un contact */
+function startThread(forceId){
+  const busy = Object.keys(pending);
+  const pool = CONTACTS.filter(c => !busy.includes(c.id) && !(ui.chat===c.id && ui.text) && !(S.convs[c.id] && S.convs[c.id].auto===false && S.convs[c.id].unread));
+  const k = forceId ? C(forceId) : rnd(pool);
+  if (!k) return;
+  const c = conv(k.id);
+  c.done = c.done || [];
+  let free = k.threads.map((_,i)=>i).filter(i => !c.done.includes(i));
+  if (!free.length) { c.done = c.done.slice(-2); free = k.threads.map((_,i)=>i).filter(i => !c.done.includes(i)); }
+  const i = rnd(free); c.done.push(i);
+  c.thread = { i, turns:0, done:[], explained:false };
+  c.mem.expect = null; c.mem.sad = false; c.mem.plan = null; c.mem.greeted = false;
+  const tail = rnd(k.tail);
+  const text = k.threads[i].m + (/\p{Extended_Pictographic}|\?$/u.test(k.threads[i].m.slice(-3)) ? '' : tail);
+  later(k.id, 'them', forceId ? 600 : 1600, () => { addMsg(k.id,'in',text); autoReply(k.id); });
+}
+function schedule(first){
+  clearTimeout(nextTimer);
+  const f = FREQ[S.prefs.freq];
+  if (!f) return;
+  const [a,b] = f;
+  nextTimer = setTimeout(() => {
+    if (!document.hidden && !callState) startThread();
+    schedule();
+  }, first ? 6000 : (a + Math.random()*(b-a))*1000);
+}
+
+/* Envoi manuel */
+function send(){
+  const text = ui.text.trim();
+  if (!text || !ui.chat) return;
+  const id = ui.chat, c = conv(id);
+  ui.text = ''; ui.shift = true; renderComposer();
+  if (ui.as==='them') { c.thread = null; incoming(id, text); return; }
+  cancel(id);
+  c.thread = null; c.mem.expect = /\?\s*$/.test(text) && /(ça va|ca va|tu vas)/i.test(text) ? 'mood' : null;
+  addMsg(id,'out',text);
+  const a = Engine.contactAnswer(C(id), c, text);
+  // réponse du contact ; pas de relance automatique pour éviter les boucles
+  later(id,'them', 900 + typingDelay(a.text), () => addMsg(id,'in',a.text));
+}
+
+/* ---------- Navigation ---------- */
+function unlock(){ audio(); ui.locked = false; $('#lock').classList.add('off'); render(); }
+function lock(){ endCall(); ui.locked = true; ui.kb = false; $('#banner').classList.remove('on'); $('#lock').classList.remove('off'); closeSheet(); render(); }
+function go(app, o){ Object.assign(ui, {app, kb:false, edit:false}, o); closeSheet(); render(); }
+function openChat(id){
+  if (ui.chat!==id) ui.text='';
+  conv(id).unread = 0; $('#banner').classList.remove('on'); endCall(); save(); go('chat',{chat:id});
+}
+
+function refresh(id, animate){
+  if (ui.locked) return renderLock();
+  if (ui.app==='chat' && ui.chat===id) { if (viewing(id)) conv(id).unread=0; renderMsgs(animate); }
+  else if (ui.app==='home' || ui.app==='messages') render(true);
+}
+
+/* ---------- Rendu ---------- */
+function render(still){
+  if (ui.locked) { renderLock(); tone_bar(); return; }
+  const v = $('#view'); const old = v.querySelector('.scroll'); const sc = still && old ? old.scrollTop : 0;
+  v.replaceChildren(VIEWS[ui.app]());
+  if (still && v.firstChild.classList.contains('view')) v.firstChild.classList.add('still');
+  const s = v.querySelector('.scroll'); if (s) s.scrollTop = sc;
+  if (ui.app==='chat') { renderMsgs(); renderComposer(); }
+  tone_bar(); clock();
+}
+function tone_bar(){ $('#screen').classList.toggle('light', ui.locked || ui.app==='home' || !!callState); }
+function renderLock(){
+  const list = [];
+  for (const id in S.convs) { const c=S.convs[id]; if (c.unread) { const m=[...c.msgs].reverse().find(m=>m.d==='in'); if (m) list.push({id,m}); } }
+  list.sort((a,b)=>a.m.ts-b.m.ts);
+  $('#lnotifs').replaceChildren(...list.slice(-4).map(x=>notifEl(x.id, x.m.t, x.m.ts)));
+  $('#wall').className = 'w'+S.prefs.wall;
+}
+
+const badge = n => n ? h('em',{class:'badge',style:'font-style:normal'}, n>99?'99+':n) : null;
+const appIcon = (name, ico, bg, fn, n) => h('button',{class:'app',on:fn,'aria-label':name}, h('i',{style:'background:'+bg}, ico), h('span',{},name), badge(n));
+const view = (...k) => h('div',{class:'view'}, ...k);
+const header = (title, ...right) => h('div',{class:'head'}, h('h1',{},title), ...right);
+const avatar = (k, cls='') => h('span',{class:'av '+cls,style:'background:'+k.color}, k.avatar);
+const tabbar = (items, cur, fn) => h('div',{class:'tabs'}, items.map(([id,ico,label]) => h('button',{class:cur===id?'on':'',on:()=>fn(id)}, h('i',{},ico), label)));
+
+const VIEWS = {
+home(){
+  return h('div',{id:'home'},
+    h('div',{class:'widget'}, h('div',{class:'d','data-date':''}), h('div',{class:'t'}, h('span',{'data-clock':''}), h('span',{style:'font-size:20px;opacity:.7'},':'), h('span',{'data-sec':'',style:'font-size:20px;opacity:.7'})), h('div',{}, unreadTotal() ? unreadTotal()+' message(s) non lu(s)' : 'Phone Life 📱')),
+    h('div',{class:'grid'},
+      appIcon('Réglages','⚙️','linear-gradient(#8e8e93,#48484a)', ()=>go('settings')),
+      appIcon('Verrouiller','🔒','linear-gradient(#5e5ce6,#3634a3)', lock)),
+    h('div',{class:'dock'},
+      appIcon('Téléphone','📞','linear-gradient(#5ee27a,#22b24c)', ()=>go('phone',{tab:'keys'})),
+      appIcon('Messages','💬','linear-gradient(#5ee27a,#0bb33b)', ()=>go('messages'), unreadTotal()),
+      appIcon('Contacts','👤','linear-gradient(#ffb340,#ff7a00)', ()=>go('contacts'))));
+},
+messages(){
+  const ids = Object.keys(S.convs).filter(id => S.convs[id].msgs.length).sort((a,b)=>S.convs[b].msgs.at(-1).ts - S.convs[a].msgs.at(-1).ts);
+  return view(
+    header('Messages',
+      ids.length ? h('button',{class:'link',on:()=>{ui.edit=!ui.edit;render(true)}}, ui.edit?'OK':'Modifier') : null,
+      h('button',{class:'link',on:()=>go('contacts'),'aria-label':'Nouveau message'},'✏️')),
+    h('div',{class:'scroll'}, ids.length ? ids.map(id => {
+      const k=C(id), c=S.convs[id], m=c.msgs.at(-1);
+      return h('div',{class:'row',tabindex:'0',on:()=>ui.edit?askDelete(id):openChat(id)},
+        avatar(k), h('div',{class:'mid'}, h('b',{},k.name), h('span',{}, pending[id]&&pending[id].type==='them' ? 'écrit…' : (m.d==='out'?'Vous : ':'')+m.t)),
+        h('div',{class:'meta'}, ui.edit ? h('span',{class:'del'},'Supprimer') : [stamp(m.ts), c.unread ? h('i',{class:'dot'}) : null]));
+    }) : h('div',{class:'empty'},'Aucune conversation. Un message ne va sûrement pas tarder…')));
+},
+chat(){
+  const id=ui.chat, k=C(id), c=conv(id);
+  const auto = h('button',{class:'auto'+(c.auto?' on':''), title:'Réponse automatique', on:()=>{
+    c.auto=!c.auto; if(!c.auto && pending[id] && pending[id].type==='me') cancel(id); if(c.auto) autoReply(id); save(); render(true); }}, c.auto?'AUTO ✓':'AUTO ✗');
+  return view(
+    h('div',{class:'chead'},
+      h('button',{class:'back','aria-label':'Retour',on:()=>go('messages')},'‹'), avatar(k,'sm'),
+      h('div',{class:'who'}, h('b',{},k.name), h('span',{},k.role)), auto,
+      h('button',{class:'ib','aria-label':'Appeler',on:()=>startCall(id)},'📞'),
+      h('button',{class:'ib','aria-label':'Supprimer la conversation',on:()=>askDelete(id)},'🗑️')),
+    h('div',{id:'msgs'}),
+    h('div',{class:'composer'},
+      h('div',{class:'seg'},
+        h('button',{id:'asMe',on:()=>{ui.as='me';renderComposer()}},'✍️ Je réponds'),
+        h('button',{id:'asThem',on:()=>{ui.as='them';renderComposer()}}, '🎭 Faire écrire '+k.name)),
+      h('div',{class:'inrow'},
+        h('div',{id:'field',tabindex:'0',role:'textbox','aria-label':'Message',on:()=>openKb()}),
+        h('button',{id:'send',class:'send','aria-label':'Envoyer',on:send},'↑'))),
+    h('div',{id:'kbslot'}));
+},
+contacts(){
+  return view(header('Contacts', h('button',{class:'link',on:()=>go('home')},'Fermer')),
+    h('div',{class:'scroll'}, [...CONTACTS].sort((a,b)=>a.name.localeCompare(b.name,'fr')).map(k =>
+      h('div',{class:'row',tabindex:'0',on:()=>go('contact',{contact:k.id})}, avatar(k), h('div',{class:'mid'}, h('b',{},k.name), h('span',{},k.role))))));
+},
+contact(){
+  const k=C(ui.contact);
+  return view(h('div',{class:'head'}, h('button',{class:'link',on:()=>go('contacts')},'‹ Contacts')),
+    h('div',{class:'scroll'},
+      h('div',{class:'center'}, avatar(k,'big'), h('h2',{},k.name), h('div',{style:'color:#888'},k.role)),
+      h('div',{class:'actions'}, h('button',{on:()=>openChat(k.id)},'💬 Message'), h('button',{on:()=>startCall(k.id)},'📞 Appeler')),
+      h('div',{class:'card'}, h('small',{},'Mobile'), k.num),
+      h('div',{class:'card'}, h('small',{},'Personnalité'), k.bio),
+      h('div',{class:'actions'}, h('button',{style:'width:240px',on:()=>{ startThread(k.id); openChat(k.id); }},'✨ Recevoir un message'))));
+},
+phone(){
+  const tabs = tabbar([['fav','⭐','Favoris'],['recent','🕘','Récents'],['keys','🔢','Clavier']], ui.tab, t=>{ui.tab=t;render(true)});
+  let body;
+  if (ui.tab==='keys') {
+    const letters = {2:'ABC',3:'DEF',4:'GHI',5:'JKL',6:'MNO',7:'PQRS',8:'TUV',9:'WXYZ',0:'+'};
+    body = h('div',{class:'scroll'},
+      h('div',{class:'num'}, ui.dial),
+      h('div',{class:'pad'},
+        [1,2,3,4,5,6,7,8,9,'*',0,'#'].map(n => h('button',{on:()=>{ if(ui.dial.length<14){ui.dial+=n; tone(600+String(n).charCodeAt(0)*8,0,.1,.08); render(true);} }}, String(n), h('small',{}, letters[n]||''))),
+        h('span'), h('button',{class:'callbtn','aria-label':'Appeler',on:()=>{ if(!ui.dial) return; const k=CONTACTS.find(c=>c.num.replace(/\s/g,'')===ui.dial); startCall(k?k.id:null, ui.dial); }},'📞'),
+        ui.dial ? h('button',{style:'background:none','aria-label':'Effacer',on:()=>{ui.dial=ui.dial.slice(0,-1);render(true)}},'⌫') : h('span')));
+  } else if (ui.tab==='fav') {
+    body = h('div',{class:'scroll'}, ['maman','max','lea'].map(id => { const k=C(id); return h('div',{class:'row',tabindex:'0',on:()=>startCall(id)}, avatar(k), h('div',{class:'mid'},h('b',{},k.name),h('span',{},k.num)), '📞'); }));
+  } else {
+    body = h('div',{class:'scroll'}, S.calls.length ? S.calls.slice().reverse().map(x => { const k=x.id&&C(x.id); return h('div',{class:'row',tabindex:'0',on:()=>startCall(x.id,x.num)}, avatar(k||{color:'#bbb',avatar:'❔'}), h('div',{class:'mid'},h('b',{},k?k.name:x.num),h('span',{},'Appel sortant · '+x.res)), h('div',{class:'meta'},stamp(x.ts))); }) : h('div',{class:'empty'},'Aucun appel récent.'));
+  }
+  return view(header('Téléphone', h('button',{class:'link',on:()=>go('home')},'Fermer')), body, tabs);
+},
+settings(){
+  const p=S.prefs, names={calm:'Calme',normal:'Normal',lively:'Animé',off:'Désactivés'};
+  const opt=(label,val,fn)=>h('button',{class:'opt',on:fn}, h('span',{},label), h('span',{},val));
+  return view(header('Réglages', h('button',{class:'link',on:()=>go('home')},'Fermer')),
+    h('div',{class:'scroll'},
+      h('div',{class:'label'},'Préférences'),
+      opt('🔔 Sons', p.sound?'Activés':'Coupés', ()=>{p.sound=!p.sound;save();ding();render(true)}),
+      opt('📨 Messages entrants', names[p.freq]+' ›', ()=>{const o=Object.keys(FREQ); p.freq=o[(o.indexOf(p.freq)+1)%o.length]; save(); schedule(); render(true)}),
+      opt('🖼️ Fond d’écran', 'Thème '+(p.wall+1)+' ›', ()=>{p.wall=(p.wall+1)%3; save(); $('#wall').className='w'+p.wall; render(true)}),
+      h('div',{class:'label'},'Données'),
+      h('button',{class:'opt danger',on:()=>sheet('Toutes les conversations et l’historique seront effacés.','Tout effacer',()=>{ Object.keys(pending).forEach(cancel); const prefs=S.prefs; S=fresh(); S.prefs=prefs; S.seeded=true; save(); ui.chat=null; ui.text=''; go('home'); })},'Réinitialiser le téléphone')));
+}
+};
+
+function renderMsgs(animate){
+  const box=$('#msgs'); if(!box) return;
+  const c=conv(ui.chat), nodes=[]; let day='';
+  const list=c.msgs;
+  list.forEach((m,i) => {
+    const d=dayLabel(m.ts); if (d!==day) { day=d; nodes.push(h('div',{class:'day'},d)); }
+    const dir = m.d==='in'?'in':'out';
+    nodes.push(h('div',{class:'b '+dir+(animate&&i===list.length-1&&!pending[ui.chat]?' new':'')}, m.t));
+    const next=list[i+1];
+    if (!next || next.d!==m.d || next.ts-m.ts>60000) nodes.push(h('div',{class:'tm'+(dir==='out'?' r':'')}, hm(new Date(m.ts)) + (m.auto?' · auto':'')));
+  });
+  const p=pending[ui.chat];
+  if (p) nodes.push(h('div',{class:'b typing new '+(p.type==='them'?'in':'out'),'aria-label':'En train d’écrire'}, h('i'),h('i'),h('i')));
+  if (!nodes.length) nodes.push(h('div',{class:'day',style:'text-transform:none'},'Écris le premier message 👋'));
+  box.replaceChildren(...nodes); box.scrollTop=box.scrollHeight;
+}
+
+function renderComposer(){
+  const f=$('#field'); if(!f) return;
+  f.textContent = ui.text || (ui.kb ? '' : (ui.as==='me'?'Votre message':'Message du contact…'));
+  f.classList.toggle('ph', !ui.text); f.classList.toggle('focus', ui.kb);
+  f.scrollTop=f.scrollHeight;
+  $('#send').disabled = !ui.text.trim();
+  $('#asMe').classList.toggle('on', ui.as==='me'); $('#asThem').classList.toggle('on', ui.as==='them');
+  const slot=$('#kbslot');
+  if (!ui.kb) slot.replaceChildren(h('div',{class:'spacer'}));
+  else {
+    const had=slot.querySelector('#kb'); const kb=keyboard(); if (had) kb.style.animation='none';
+    slot.replaceChildren(kb);
+  }
+}
+function openKb(){ if(!ui.kb){ ui.kb=true; renderComposer(); const m=$('#msgs'); m.scrollTop=m.scrollHeight; } }
+function type(ch){
+  if (ui.text.length>=300) return;
+  ui.text+=ch; ui.shift = /[.!?]\s$/.test(ui.text); tick(); renderComposer();
+}
+function erase(){ const a=[...ui.text]; a.pop(); ui.text=a.join(''); ui.shift=!ui.text; tick(); renderComposer(); }
+function keyboard(){
+  const layouts=[['azertyuiop','qsdfghjklm',"wxcvbn'é"], ['1234567890','-/:;()€&@"',".,?!'èàç"], ['😀😂🤣😊😍😎🥳🤔😅😴','😢😡👍👎👏🙏❤️🔥✨🎉','🐱🐶🦆🍕🍰⚽🎮🎵']];
+  const split = s => Array.from(new Intl.Segmenter().segment(s), x=>x.segment);
+  const key=(label,fn,cls='',aria)=>{ const b=h('button',{class:'k '+cls,on:fn}, label); if(aria) b.setAttribute('aria-label',aria); return b; };
+  const up = c => ui.sym===0 && ui.shift ? c.toUpperCase() : c;
+  const rows = layouts[ui.sym].map(r => split(r).map(c => key(up(c), ()=>type(up(c)))));
+  rows[2].unshift(ui.sym===0 ? key('⇧',()=>{ui.shift=!ui.shift;renderComposer()},'fn'+(ui.shift?' on':''),'Majuscule') : key('abc',()=>{ui.sym=0;renderComposer()},'fn'));
+  rows[2].push(key('⌫',erase,'fn','Effacer'));
+  rows.push([ key(ui.sym===1?'abc':'123',()=>{ui.sym=ui.sym===1?0:1;renderComposer()},'fn'),
+    key('😀',()=>{ui.sym=ui.sym===2?0:2;renderComposer()},'fn',"Émojis"), key('espace',()=>type(' '),'sp'),
+    key('?',()=>type('?'),'fn'), key('▾',()=>{ui.kb=false;renderComposer()},'fn','Fermer le clavier'), key('envoi',send,'wide go') ]);
+  return h('div',{id:'kb'}, rows.map(r=>h('div',{class:'kr'},r)));
+}
+
+/* ---------- Dialogues ---------- */
+function closeSheet(){ const s=$('.sheet'); if(s) s.remove(); }
+function sheet(text, label, fn){
+  closeSheet();
+  $('#screen').append(h('div',{class:'sheet'}, h('div',{}, h('p',{},text),
+    h('button',{class:'danger',on:()=>{closeSheet();fn();}},label), h('button',{on:closeSheet},'Annuler'))));
+}
+function askDelete(id){
+  sheet('Supprimer la conversation avec '+C(id).name+' ?', 'Supprimer', ()=>{ cancel(id); delete S.convs[id]; save(); if(ui.chat===id){ui.chat=null;ui.text='';} go('messages'); });
+}
+
+/* ---------- Appels simulés ---------- */
+function endCall(){
+  if (!callState) return;
+  clearTimeout(callState.t); clearInterval(callState.i);
+  const x=callState; callState=null; $('#call').remove();
+  S.calls.push({id:x.id, num:x.num, ts:x.ts, res: x.sec ? x.sec+' s' : 'sans réponse'}); S.calls=S.calls.slice(-30); save();
+  tone_bar();
+}
+function startCall(id, num){
+  if (callState) return;
+  audio();
+  const k = id ? C(id) : null;
+  ui.kb=false; if (ui.app==='chat') renderComposer();
+  const sub=h('div',{class:'sub'},'Appel en cours…'), said=h('div',{class:'said',style:'visibility:hidden'});
+  const el=h('div',{id:'call',class:'ringing'}, h('span',{class:'av big',style:'background:'+(k?k.color:'#667')}, k?k.avatar:'❔'),
+    h('h2',{}, k?k.name:num), sub, said, h('button',{class:'hang','aria-label':'Raccrocher',on:()=>{ endCall(); render(true); }},'📞'));
+  $('#screen').append(el);
+  callState={id:id||null, num:num||k.num, ts:Date.now(), sec:0};
+  tone_bar();
+  let rings=0;
+  const ring=()=>{ if(!callState) return; tone(440,0,1,.07); if(++rings<3) callState.t=setTimeout(ring,1700); else callState.t=setTimeout(answer,1200); };
+  const lines = {
+    max:['Allô ? Frr je t’entends super mal, je suis dans le placard. Longue histoire.','Ouais allô ! Je voulais juste dire… euh… j’ai oublié.'],
+    maman:['Allô mon cœur ? Tout va bien ? Couvre-toi bien, et à tout à l’heure.','Coucou ! Tu as pensé à manger un fruit ?'],
+    lea:['Allô ? Ah parfait, tu as compris l’exercice 4, toi ?','Salut ! Je t’envoie tout par message, d’accord ?'],
+    x:['… La marmotte dort à minuit. Je répète : la marmotte dort à minuit.','Cette ligne n’est pas sûre. Mangez une tartine et attendez.'],
+    hugo:['Allô, ici la pizzeria des pingouins, anchois ou glaçons ?','Coin coin ? … Pardon, j’ai cru que tu parlais canard.'],
+    inconnu:['Allô, c’est la boulangerie ? Non ? Mince.','Bonjour, je rappelle au sujet des ananas.']
+  };
+  function answer(){
+    if(!callState) return;
+    el.classList.remove('ringing'); said.style.visibility='visible';
+    if (!k || Math.random()<.2) { sub.textContent='Messagerie'; said.textContent = k ? 'Bonjour, vous êtes sur la messagerie de '+k.name+'. Laissez un message après le bip.' : 'Le numéro demandé est en train de faire la sieste. Veuillez réessayer après le goûter.'; tone(1000,1,.4); return; }
+    said.textContent='« '+rnd(lines[id])+' »';
+    callState.i=setInterval(()=>{ callState.sec++; sub.textContent=two(Math.floor(callState.sec/60))+':'+two(callState.sec%60); },1000);
+    sub.textContent='00:00';
+  }
+  ring();
+}
+
+/* ---------- Démarrage ---------- */
+function fit(){ document.documentElement.style.setProperty('--s', Math.min(1.15, (innerHeight-24)/844, (innerWidth-24)/402)); }
+addEventListener('resize', fit); fit();
+// après un clic à la souris, le clavier physique doit écrire, pas réactiver le bouton
+addEventListener('click', e => { const f=document.activeElement; if (e.detail && f && f.tagName==='BUTTON') f.blur(); });
+addEventListener('keydown', e => {
+  if (ui.locked) { if (e.key==='Enter'||e.key===' ') { e.preventDefault(); unlock(); } return; }
+  if (e.ctrlKey||e.metaKey||e.altKey||callState||$('.sheet')) return;
+  if (ui.app!=='chat') { if (e.key==='Enter' && e.target.classList.contains('row')) e.target.click(); return; }
+  const inField = e.target.id==='field';
+  if ((e.key==='Enter'||e.key===' ') && e.target.tagName==='BUTTON' && !e.target.classList.contains('k')) return;
+  if (e.key==='Enter') { e.preventDefault(); send(); }
+  else if (e.key==='Backspace') { e.preventDefault(); openKb(); erase(); }
+  else if (e.key==='Escape') { ui.kb=false; renderComposer(); }
+  else if (e.key.length===1) { e.preventDefault(); openKb(); type(e.key); }
+});
+addEventListener('paste', e => { if (!ui.locked && ui.app==='chat') { e.preventDefault(); openKb(); ui.text=(ui.text+e.clipboardData.getData('text').replace(/\s+/g,' ')).slice(0,300); renderComposer(); } });
+// déverrouillage : toucher le bouton ou glisser vers le haut
+let y0=null;
+$('#lock').addEventListener('pointerdown', e => y0=e.clientY);
+$('#lock').addEventListener('pointerup', e => { if (y0!==null && y0-e.clientY>60) unlock(); y0=null; });
+$('#unlock').addEventListener('click', unlock);
+$('#homebar').addEventListener('click', () => { if (ui.locked) return unlock(); endCall(); go('home'); });
+$('#power').addEventListener('click', () => ui.locked ? unlock() : lock());
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ui.app==='chat' && !ui.locked) { conv(ui.chat).unread=0; save(); } });
+addEventListener('pagehide', save);
+
+$('#wall').className='w'+S.prefs.wall;
+if (!S.seeded) { S.seeded=true; save(); }
+render(); clock(); showBattery();
+setInterval(clock, 1000);
+// reprendre les réponses restées en attente avant la fermeture
+for (const id in S.convs) autoReply(id);
+schedule(true);
+})();
+</script>
+</body>
+</html>
